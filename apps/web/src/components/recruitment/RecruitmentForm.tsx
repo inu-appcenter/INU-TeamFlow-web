@@ -11,6 +11,7 @@ import { useInfoPosts } from '@moimi/core/hooks/useInfoPostQuery';
 import { getMyInfoPostScraps } from '@moimi/core/api/scrap';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import Checkbox from '@/components/common/Checkbox';
+import { formatDateKey } from '@/utils/date/calendar';
 import type {
   InfoPostSummaryResponse,
   InfoPostCategory,
@@ -212,7 +213,7 @@ export default function RecruitmentForm({
     try {
       request = {
         ...form,
-        endAt: new Date(`${form.endAt}T00:00:00`).toISOString(),
+        endAt: new Date(`${form.endAt}T23:59:59`).toISOString(),
       };
     } catch (error) {
       attempt?.fail(error, {
@@ -241,6 +242,12 @@ export default function RecruitmentForm({
     if (!form.endAt) {
       trackValidationFailure('END_DATE_REQUIRED');
       showErrorMessage('모집 마감일을 입력해주세요');
+      return;
+    }
+
+    if (form.endAt < formatDateKey(new Date())) {
+      trackValidationFailure('END_DATE_IN_PAST');
+      showErrorMessage('마감일은 오늘 이후로 선택해주세요');
       return;
     }
 
@@ -500,6 +507,7 @@ export default function RecruitmentForm({
                 </div>
                 <input
                   type="date"
+                  min={formatDateKey(new Date())}
                   value={form.endAt}
                   onChange={(e) => onChange('endAt', e.target.value)}
                   className="h-[42px] w-full rounded-xl border-[0.5px] border-[#D6DDE5]/40 bg-[#F6F8FA] px-4 focus:ring-2 focus:ring-[#5E92F0] focus:outline-none"

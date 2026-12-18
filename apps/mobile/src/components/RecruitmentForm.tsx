@@ -14,6 +14,7 @@ import { ChevronLeft, X } from "lucide-react-native";
 import { useMyTeams } from "@moimi/core/hooks/team/useTeamQuery";
 import InfoPostLinkModal from "@/components/InfoPostLinkModal";
 import type { InfoPostSummaryResponse } from "@moimi/core/types/infoPost";
+import { formatDateKey } from "@/utils/date/calendar";
 import {
   categoryMap,
   categoryColorMap,
@@ -85,10 +86,13 @@ export default function RecruitmentForm({
   const currentColor =
     categoryColorMap[form.category] ?? DEFAULT_CATEGORY_COLOR;
 
+  // 날짜 선택 최소값: "지금"이 아니라 "오늘 0시"여야 오늘을 고를 수 있음
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
   const handleDateChange = (_: unknown, date?: Date) => {
     if (Platform.OS === "android") setShowDatePicker(false);
-    if (date)
-      setForm((prev) => ({ ...prev, endAt: date.toISOString().slice(0, 10) }));
+    if (date) setForm((prev) => ({ ...prev, endAt: formatDateKey(date) }));
   };
 
   const validate = () => {
@@ -102,6 +106,10 @@ export default function RecruitmentForm({
     }
     if (!form.endAt) {
       showErrorMessage("모집 마감일을 입력해주세요");
+      return false;
+    }
+    if (form.endAt < formatDateKey(new Date())) {
+      showErrorMessage("마감일은 오늘 이후로 선택해주세요");
       return false;
     }
     if (!form.targetMemberCount) {
@@ -118,7 +126,7 @@ export default function RecruitmentForm({
   const submit = async () => {
     await onSubmit({
       ...form,
-      endAt: new Date(`${form.endAt}T00:00:00`).toISOString(),
+      endAt: new Date(`${form.endAt}T23:59:59`).toISOString(),
     });
   };
 
@@ -469,17 +477,30 @@ export default function RecruitmentForm({
               className="rounded-t-2xl bg-white pb-8"
             >
               <View className="flex-row justify-end border-b-[0.5px] border-[#D6DDE5] px-4 py-3">
-                <Pressable onPress={() => setShowDatePicker(false)}>
+                <Pressable
+                  onPress={() => {
+                    // 스피너를 안 움직이고 완료하면 onChange가 안 불림 → 지금 보이는 오늘로 저장
+                    if (!form.endAt) {
+                      setForm((prev) => ({
+                        ...prev,
+                        endAt: formatDateKey(new Date()),
+                      }));
+                    }
+                    setShowDatePicker(false);
+                  }}
+                >
                   <Text className="text-[15px] font-semibold text-[#5E92F0]">
                     완료
                   </Text>
                 </Pressable>
               </View>
               <DateTimePicker
-                value={form.endAt ? new Date(form.endAt) : new Date()}
+                value={
+                  form.endAt ? new Date(`${form.endAt}T00:00:00`) : new Date()
+                }
                 mode="date"
                 display="spinner"
-                minimumDate={new Date()}
+                minimumDate={startOfToday}
                 onChange={handleDateChange}
               />
             </Pressable>
@@ -488,10 +509,10 @@ export default function RecruitmentForm({
       ) : (
         showDatePicker && (
           <DateTimePicker
-            value={form.endAt ? new Date(form.endAt) : new Date()}
+            value={form.endAt ? new Date(`${form.endAt}T00:00:00`) : new Date()}
             mode="date"
             display="default"
-            minimumDate={new Date()}
+            minimumDate={startOfToday}
             onChange={handleDateChange}
           />
         )
