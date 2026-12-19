@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import Checkbox from '@/components/common/Checkbox';
-
+import ErrorToast from '@/components/common/ErrorToast';
 import {
   useDeleteNotifications,
   useNotifications,
@@ -195,11 +195,7 @@ export default function NotificationPage() {
 
   return (
     <main className="min-h-screen px-3 py-6 pb-28 sm:px-6">
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-150 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
 
       <div className="mx-auto mb-10 max-w-[1180px]">
         <header className="mt-12 mb-4 flex items-center gap-4">

@@ -15,6 +15,7 @@ import { useCreateDirectChatRoom } from '@moimi/core/hooks/chat/useCreateDirectC
 import { useErrorToast } from '@/hooks/useErrorToast';
 import { getTeamRoleLabel } from '@/utils/teamRole';
 import posthog from 'posthog-js';
+import ErrorToast from '@/components/common/ErrorToast';
 
 type Step = 'team' | 'members' | 'name';
 
@@ -144,11 +145,7 @@ export default function GroupChatCreateModal({ onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
         className="animate-modal-pop flex max-h-[600px] w-[440px] flex-col rounded-3xl bg-white px-6 py-6 sm:w-[480px]"
       >
-        {errorMessage && (
-          <div className="animate-modal-pop absolute top-32 left-1/2 z-300 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorToast message={errorMessage} />
 
         <h2 className="mb-4 flex shrink-0 items-center gap-2 text-xl font-bold text-[#2C2C2C]">
           {step !== 'team' ? (
