@@ -16,7 +16,6 @@ export interface SignupResponse {
   username: string;
   email: string;
   name: string;
-  department: string;
   imageUrl?: string | null;
 }
 
@@ -31,6 +30,10 @@ export interface SchoolVerifyResponse {
 export interface LoginRequest {
   username: string;
   password: string;
+}
+
+export interface CheckNameResponse {
+  available: boolean;
 }
 
 export interface LoginResponse {

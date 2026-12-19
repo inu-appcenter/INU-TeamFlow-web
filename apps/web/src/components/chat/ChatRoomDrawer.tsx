@@ -15,6 +15,7 @@ import {
   useUpdateMyChatRoomName,
   useUpdateMyChatRoomImage,
 } from '@moimi/core/hooks/chat/useUpdateMyChatRoomInfo';
+import ErrorToast from '@/components/common/ErrorToast';
 import { useErrorToast } from '@/hooks/useErrorToast';
 import { useMyInfo } from '@moimi/core/hooks/useAuthQuery';
 import { useCreateReport } from '@moimi/core/hooks/useCreateReport';
@@ -243,11 +244,7 @@ export default function ChatRoomDrawer({
             transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
             className="fixed top-0 right-0 z-[260] flex h-full w-full max-w-[360px] flex-col bg-white px-4 py-6 shadow-xl"
           >
-            {errorMessage && (
-              <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-                {errorMessage}
-              </div>
-            )}
+            <ErrorToast message={errorMessage} />
 
             {/* 스크롤 영역: 이미지/이름 + 멤버 박스 */}
             <div className="thin-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">

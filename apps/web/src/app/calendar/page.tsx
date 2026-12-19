@@ -12,6 +12,7 @@ import { useMonthSchedules } from '@moimi/core/hooks/calendar/useMonthSchedules'
 import { formatDateKey, isScheduleOnDate } from '@/utils/date/calendar';
 import ScheduleDetailPanel from '@/components/calendar/ScheduleDetailPanel';
 import MonthGridWithEvents from '@/components/calendar/MonthGridWithEvents';
+import ErrorToast from '@/components/common/ErrorToast';
 
 const days = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -97,11 +98,7 @@ export default function CalendarPage() {
             </button>
           </div>
         </div>
-        {errorMessage && (
-          <div className="animate-modal-pop absolute top-32 left-1/2 z-300 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorToast message={errorMessage} />
 
         <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
           <section className="flex h-full flex-1 flex-col overflow-hidden rounded-2xl border-[0.8px] border-[#D6DDE5] bg-white py-2 pt-3 pl-2">

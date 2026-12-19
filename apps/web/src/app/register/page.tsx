@@ -11,6 +11,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { checkName } from '@moimi/core/api/auth';
 import type { ComponentProps } from 'react';
 import Card from '@/components/main/Card';
 import InputField from '@/components/register/InputField';
@@ -19,6 +20,12 @@ import { MESSAGES, REGISTER_TEXT } from '@moimi/core/constants/messages';
 import { ROUTES } from '@moimi/core/constants/routes';
 import { useLogin, useSignup } from '@moimi/core/hooks/useAuthQuery';
 import { useCreateNotificationOptions } from '@moimi/core/hooks/useNotificationOptionQuery';
+import ErrorToast from '@/components/common/ErrorToast';
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_DUPLICATE_MESSAGE,
+  isDuplicateNicknameError,
+} from '@moimi/core/utils/nickName';
 import {
   PASSWORD_RULES,
   PASSWORD_RULE_MESSAGE,
@@ -78,6 +85,34 @@ function Register() {
   const [checkPassword, setCheckPassword] = useState('');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
+  type NameCheckStatus = 'idle' | 'checking' | 'available' | 'duplicate';
+  const [nameCheckStatus, setNameCheckStatus] =
+    useState<NameCheckStatus>('idle');
+  // 빠르게 여러 번 확인할 때 늦게 도착한 이전 응답 무시용
+  const nameCheckSeq = useRef(0);
+
+  /** true: 사용 가능, false: 중복, null: 확인 못 함(빈 값·네트워크 오류) */
+  const checkNameAvailable = async (value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setNameCheckStatus('idle');
+      return null;
+    }
+
+    const seq = ++nameCheckSeq.current;
+    setNameCheckStatus('checking');
+
+    try {
+      const { available } = await checkName(trimmed);
+      if (seq === nameCheckSeq.current) {
+        setNameCheckStatus(available ? 'available' : 'duplicate');
+      }
+      return available;
+    } catch {
+      if (seq === nameCheckSeq.current) setNameCheckStatus('idle');
+      return null;
+    }
+  };
 
   const [college, setCollege] = useState('');
   const [department, setDepartment] = useState('');
@@ -178,6 +213,17 @@ function Register() {
         return;
       }
 
+      const isNameAvailable = await checkNameAvailable(name);
+      if (isNameAvailable === false) {
+        signupAttempt.fail(undefined, {
+          kind: 'validation',
+          reason_code: 'nickname_duplicate',
+        });
+
+        showErrorMessage(NICKNAME_DUPLICATE_MESSAGE);
+        return;
+      }
+
       if (hasInvalidPasswordChar(password)) {
         signupAttempt.fail(undefined, {
           kind: 'validation',
@@ -222,6 +268,12 @@ function Register() {
         });
       } catch (error) {
         signupAttempt.fail(error);
+
+        if (isDuplicateNicknameError(error)) {
+          setNameCheckStatus('duplicate');
+          showErrorMessage(NICKNAME_DUPLICATE_MESSAGE);
+          return;
+        }
 
         showErrorMessage(
           '이미 사용 중인 아이디 또는 이메일이거나 입력 정보가 올바르지 않습니다'
@@ -311,14 +363,10 @@ function Register() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F0F2F5] px-3 pt-4">
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-8 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#2C2C2C] px-5 py-3 text-[14px] font-medium whitespace-nowrap text-white shadow-lg">
-          {errorMessage}
-        </div>
-      )}
+    <main className="min-h-screen bg-[#F0F2F5] px-3 py-4">
+      <ErrorToast message={errorMessage} />
 
-      <section className="mx-auto flex min-h-[calc(100dvh-32px)] w-full max-w-3xl flex-col justify-center px-5 max-[640px]:px-2">
+      <section className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-3xl flex-col justify-center px-5 max-[640px]:px-2">
         <Card className="animate-modal-pop overflow-hidden p-0 transition-all duration-200">
           <form onSubmit={handleSubmit} className="flex flex-col">
             <div>
@@ -656,12 +704,41 @@ function Register() {
                 )}
                 <InputField
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value.slice(0, NICKNAME_MAX_LENGTH));
+                    setNameCheckStatus('idle');
+                  }}
+                  onBlur={() => void checkNameAvailable(name)}
                   fieldName={REGISTER_TEXT.NAME_LABEL}
                   typeOption="text"
                   placeHolder={REGISTER_TEXT.NAME_PLACEHOLDER}
                   isInput={true}
                 />
+                {(nameCheckStatus === 'available' ||
+                  nameCheckStatus === 'duplicate') && (
+                  <div
+                    className={`mx-7.5 -mt-2 mb-4 flex items-center gap-2 text-[14px] ${
+                      nameCheckStatus === 'available'
+                        ? 'text-[#22A06B]'
+                        : 'text-[#E22222]'
+                    }`}
+                  >
+                    <span
+                      className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
+                        nameCheckStatus === 'available'
+                          ? 'bg-[#E8F7F0]'
+                          : 'bg-[#FDECEC]'
+                      }`}
+                    >
+                      {nameCheckStatus === 'available' ? '✓' : '!'}
+                    </span>
+                    <span className="font-medium">
+                      {nameCheckStatus === 'available'
+                        ? '사용할 수 있는 닉네임이에요'
+                        : NICKNAME_DUPLICATE_MESSAGE}
+                    </span>
+                  </div>
+                )}
                 <InputField
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

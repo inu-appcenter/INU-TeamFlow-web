@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import Image from 'next/image';
-
+import ErrorToast from '@/components/common/ErrorToast';
 import NotificationButton from '@/components/common/notification/NotificationButton';
 import Card from '@/components/main/Card';
 import { useVerifySchool } from '@moimi/core/hooks/useAuthQuery';
@@ -88,11 +88,7 @@ export default function SchoolAuthenticationPage() {
     <main className="min-h-screen bg-[#F0F2F5] px-3 pt-4 pb-28 sm:px-6">
       <NotificationButton />
 
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
 
       <section className="mx-auto flex min-h-[calc(100dvh-176px)] max-w-3xl flex-col justify-center px-5">
         <Image

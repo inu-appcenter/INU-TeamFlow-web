@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 
 import { ChevronLeft, ImagePlus, LoaderCircle, X } from 'lucide-react';
-
+import ErrorToast from '@/components/common/ErrorToast';
 import Card from '@/components/main/Card';
 import { categoryColorMap } from '@moimi/core/constants/contentCard';
 import { infoPostCategoryFilterOptions } from '@moimi/core/constants/infoPost';
@@ -316,11 +316,7 @@ export default function InfoPostForm({
     <main className="min-h-screen bg-[#F0F2F5] px-3 sm:px-6 sm:pt-6">
       <section className="mx-auto mt-8 flex min-h-[calc(100vh)] max-w-[800px] flex-col sm:mt-12">
         <Card className="relative flex flex-1 flex-col overflow-hidden rounded-b-none p-0">
-          {errorMessage && (
-            <div className="animate-modal-pop absolute top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-              {errorMessage}
-            </div>
-          )}
+          <ErrorToast message={errorMessage} />
 
           {/* 상단 헤더 */}
           <div

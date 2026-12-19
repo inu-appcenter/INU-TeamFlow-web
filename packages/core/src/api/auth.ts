@@ -7,6 +7,7 @@ import type {
   MyInfoResponse,
   VerifySchoolRequest,
   VerifySchoolResponse,
+  CheckNameResponse,
 } from "@moimi/core/types/auth";
 
 /** POST /auth/signup */
@@ -27,6 +28,12 @@ export const logout = (): Promise<void> => getApiClient().revokeRefreshToken();
 export const getMyInfo = (): Promise<MyInfoResponse> =>
   getApiClient()
     .get("/users/me")
+    .then((res) => res.data);
+
+/** GET /auth/check-name — 닉네임 사용 가능 여부 */
+export const checkName = (name: string): Promise<CheckNameResponse> =>
+  getApiClient()
+    .get(`/auth/check-name?name=${encodeURIComponent(name)}`)
     .then((res) => res.data);
 
 /** POST /auth/verify-school */

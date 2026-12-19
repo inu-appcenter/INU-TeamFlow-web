@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { useSchoolVerificationGuard } from '@moimi/core/hooks/useSchoolVerificationGuard';
 import { ChevronLeft, Search, ChevronDown, Plus } from 'lucide-react';
 import { useErrorToast } from '@/hooks/useErrorToast';
+import ErrorToast from '@/components/common/ErrorToast';
 
 // //이걸 복붙해서 사용해주세요
 // //Header 연결을 위한 입력 공간
@@ -101,11 +102,7 @@ export default function Header({
     <main>
       {/* 헤더 */}
       <header className="mt-12 mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {errorMessage && (
-          <div className="animate-modal-pop absolute top-32 left-1/2 z-300 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorToast message={errorMessage} />
         <div className="flex shrink-0 items-center gap-4">
           {isBack && (
             <button

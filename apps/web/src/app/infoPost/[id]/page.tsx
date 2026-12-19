@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { AnimatePresence } from 'motion/react';
-
+import ErrorToast from '@/components/common/ErrorToast';
 import Card from '@/components/main/Card';
 
 import ReportModal from '@/components/report/ReportModal';
@@ -30,11 +30,7 @@ export default function InfoPostDetailPage() {
     <main className="min-h-screen bg-[#F0F2F5] px-3 sm:px-6 sm:pt-6">
       <section className="mx-auto mt-8 flex min-h-[calc(100vh-48px)] max-w-[800px] flex-col sm:mt-12 sm:min-h-[calc(100vh-72px)]">
         <Card className="flex flex-1 flex-col overflow-hidden rounded-b-none p-0">
-          {detail.errorMessage && (
-            <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-              {detail.errorMessage}
-            </div>
-          )}
+          <ErrorToast message={detail.errorMessage} />
           <InfoPostDetailActions
             infoPost={detail.infoPost}
             isDeleting={detail.isDeleting}

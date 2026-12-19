@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useErrorToast } from '@/hooks/useErrorToast';
 import { useMemo, useState } from 'react';
+import ErrorToast from '@/components/common/ErrorToast';
 
 const ITEMS_PER_PAGE = 8;
 const PAGE_WINDOW_SIZE = 5;
@@ -209,11 +210,7 @@ export default function TeamVotePage() {
           </div>
         </Card>
       </section>
-      {errorMessage && (
-        <div className="animate-modal-pop absolute top-32 left-1/2 z-300 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
     </main>
   );
 }

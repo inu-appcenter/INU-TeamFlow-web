@@ -5,7 +5,7 @@ import { Eye, EyeOff, ChevronRight, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { isAxiosError } from 'axios';
-
+import ErrorToast from '@/components/common/ErrorToast';
 import Card from '@/components/main/Card';
 import InputField from '@/components/register/InputField';
 import { LOGIN_TEXT } from '@moimi/core/constants/messages';
@@ -136,11 +136,7 @@ export default function Login() {
 
   return (
     <main className="min-h-screen bg-[#F0F2F5] px-3 pt-4">
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
 
       <section className="mx-auto flex min-h-[calc(100dvh-16px)] max-w-3xl flex-col justify-center px-5 max-[640px]:px-2">
         <Card className="animate-modal-pop flex flex-col overflow-hidden p-0 transition-all duration-200">
