@@ -22,6 +22,10 @@ import { useLogin, useSignup } from '@moimi/core/hooks/useAuthQuery';
 import { useCreateNotificationOptions } from '@moimi/core/hooks/useNotificationOptionQuery';
 import ErrorToast from '@/components/common/ErrorToast';
 import {
+  EMAIL_REGEX,
+  getSignupErrorMessage,
+} from '@moimi/core/utils/signupError';
+import {
   NICKNAME_MAX_LENGTH,
   NICKNAME_DUPLICATE_MESSAGE,
   isDuplicateNicknameError,
@@ -213,6 +217,16 @@ function Register() {
         return;
       }
 
+      if (!EMAIL_REGEX.test(email.trim())) {
+        signupAttempt.fail(undefined, {
+          kind: 'validation',
+          reason_code: 'invalid_email',
+        });
+
+        showErrorMessage('이메일 형식을 확인해주세요');
+        return;
+      }
+
       const isNameAvailable = await checkNameAvailable(name);
       if (isNameAvailable === false) {
         signupAttempt.fail(undefined, {
@@ -275,9 +289,7 @@ function Register() {
           return;
         }
 
-        showErrorMessage(
-          '이미 사용 중인 아이디 또는 이메일이거나 입력 정보가 올바르지 않습니다'
-        );
+        showErrorMessage(getSignupErrorMessage(error));
         return;
       }
 
