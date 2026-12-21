@@ -15,6 +15,11 @@ import Animated, {
   withTiming,
   Easing,
 } from "react-native-reanimated";
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_DUPLICATE_MESSAGE,
+  isDuplicateNicknameError,
+} from "@moimi/core/utils/nickName";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -185,15 +190,11 @@ export default function MyPageScreen() {
     }
 
     if (!editName.trim() || !editEmail.trim() || !editDepartment) {
-      showErrorMessage("이름, 이메일, 학과를 모두 입력해주세요");
+      showErrorMessage("닉네임, 이메일, 학과를 모두 입력해주세요");
       return;
     }
 
     const existingImageKey = extractImageKey(profileData.imageUrl);
-
-    setModify(false);
-    setPassword("");
-    setCheckPassword("");
 
     updateMyProfileMutate(
       {
@@ -211,10 +212,20 @@ export default function MyPageScreen() {
       },
       {
         onSuccess: () => {
+          // 성공했을 때만 수정 화면 닫기 (실패하면 입력한 내용 유지)
+          setModify(false);
+          setPassword("");
+          setCheckPassword("");
           setEditImageKey(null);
           setIsDefaultImageSelected(false);
         },
-        onError: () => showErrorMessage("프로필 수정에 실패했어요"),
+        onError: (error) => {
+          if (isDuplicateNicknameError(error)) {
+            showErrorMessage(NICKNAME_DUPLICATE_MESSAGE);
+            return;
+          }
+          showErrorMessage("프로필 수정에 실패했어요");
+        },
       }
     );
   };
@@ -405,7 +416,8 @@ export default function MyPageScreen() {
               <TextInput
                 value={editName}
                 onChangeText={setEditName}
-                placeholder="이름"
+                maxLength={NICKNAME_MAX_LENGTH}
+                placeholder="닉네임"
                 className="mb-2 rounded-xl border border-[#D6DDE5]/60 bg-white px-2 h-12 pl-4 text-[#2C2C2C]"
               />
               <TextInput

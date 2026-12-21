@@ -36,6 +36,12 @@ export const checkName = (name: string): Promise<CheckNameResponse> =>
     .get(`/auth/check-name?name=${encodeURIComponent(name)}`)
     .then((res) => res.data);
 
+/** GET /auth/check-username — 아이디 사용 가능 여부 */
+export const checkUsername = (username: string): Promise<CheckNameResponse> =>
+  getApiClient()
+    .get(`/auth/check-username?username=${encodeURIComponent(username)}`)
+    .then((res) => res.data);
+
 /** POST /auth/verify-school */
 export const verifySchool = (
   body: VerifySchoolRequest
