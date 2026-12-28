@@ -1,181 +1,373 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import {
+  AnimatePresence,
   motion,
+  useMotionValueEvent,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'motion/react';
+import { ChevronRight } from 'lucide-react';
+import FadeIn from './FadeIn';
 
+// at: 스크롤 진행도(0~1)가 이 값을 넘으면 나타남
 const PAINS = [
-  { lead: '팀원은', text: '커뮤니티 글로 구하고' },
-  { lead: '일정은', text: '단톡방 투표로 맞추고' },
-  { lead: '자료는', text: '여기저기 폴더에 흩어지고' },
-  { lead: '공지는', text: '대화 속에 묻혀버리고' },
+  { at: 0, lead: '팀원은', text: '에타에 글 올리고 하루 종일 기다리고' },
+  { at: 0.2, lead: '일정은', text: '“다들 언제 돼요?”만 세 번째' },
+  { at: 0.46, lead: '공지는', text: '어제 올렸는데 벌써 안 보이고' },
+  { at: 0.76, lead: '단톡방은', text: '다 읽었는데 답이 없고' },
 ];
 
-// 서비스 카테고리 태그와 같은 파스텔 톤
-const TONE = {
-  blue: 'bg-[#DCE6FA] text-[#4A6FB5]',
-  pink: 'bg-[#F6E1F5] text-[#A0559A]',
-  green: 'bg-[#DDF5DD] text-[#3F7F45]',
-  yellow: 'bg-[#FFF0C8] text-[#9A7420]',
-} as const;
+// 한 문장이 첫 글자부터 끝 글자까지 다 칠해지는 데 걸리는 스크롤 구간
+const FILL = 0.14;
 
-// x: vw, y: vh (화면 중앙 기준)
-// pains: 이 배지가 강조될 PAINS 인덱스
-const TOOLS: {
-  label: string;
-  x: number;
-  y: number;
-  tone: keyof typeof TONE;
-  pains: number[];
-}[] = [
-  { label: '단톡방', x: -32, y: -26, tone: 'yellow', pains: [1, 3] },
-  { label: '커뮤니티', x: 30, y: -30, tone: 'pink', pains: [0] },
-  { label: '공유 시트', x: -40, y: 4, tone: 'green', pains: [2] },
-  { label: '캘린더 앱', x: 38, y: 0, tone: 'blue', pains: [1] },
-  { label: '설문 폼', x: -28, y: 30, tone: 'pink', pains: [1] },
-  { label: '클라우드 폴더', x: 26, y: 28, tone: 'yellow', pains: [2] },
-  { label: '메모 앱', x: 0, y: -34, tone: 'blue', pains: [2] },
-  { label: '개인 DM', x: 0, y: 34, tone: 'green', pains: [0, 3] },
+const COLORS = { a: '#DDF5DD', b: '#F6E1F5', c: '#FFF0C8' } as const;
+
+type Message = { at: number } & (
+  | { type: 'notice' }
+  | { type: 'me'; text: string; unread?: boolean }
+  | { type: 'other'; from: keyof typeof COLORS; text: string }
+  // 멘트 없는 말풍선
+  | { type: 'blank'; from: keyof typeof COLORS; width: number }
+);
+
+const MESSAGES: Message[] = [
+  { at: 0.21, type: 'me', text: '다들 언제 돼요?' },
+  { at: 0.25, type: 'other', from: 'a', text: '저 화목이요' },
+  { at: 0.28, type: 'other', from: 'b', text: '저는 화목 안 돼요' },
+  { at: 0.31, type: 'me', text: '그럼 언제 돼요?' },
+  { at: 0.35, type: 'other', from: 'c', text: '전 주말만 돼요' },
+  { at: 0.39, type: 'me', text: '그래서 다들 언제 돼요…?' },
+
+  { at: 0.46, type: 'notice' },
+  { at: 0.5, type: 'blank', from: 'b', width: 120 },
+  { at: 0.512, type: 'blank', from: 'b', width: 185 },
+  { at: 0.524, type: 'blank', from: 'b', width: 96 },
+  { at: 0.536, type: 'blank', from: 'c', width: 120 },
+  { at: 0.548, type: 'blank', from: 'a', width: 210 },
+  { at: 0.56, type: 'blank', from: 'a', width: 140 },
+  { at: 0.572, type: 'blank', from: 'b', width: 90 },
+  { at: 0.584, type: 'blank', from: 'c', width: 170 },
+  { at: 0.596, type: 'blank', from: 'c', width: 230 },
+  { at: 0.608, type: 'blank', from: 'c', width: 110 },
+  { at: 0.62, type: 'blank', from: 'a', width: 150 },
+  { at: 0.632, type: 'blank', from: 'b', width: 200 },
+  { at: 0.644, type: 'blank', from: 'b', width: 130 },
+  { at: 0.656, type: 'blank', from: 'a', width: 100 },
+  { at: 0.668, type: 'blank', from: 'a', width: 180 },
+  { at: 0.68, type: 'blank', from: 'a', width: 80 },
+  { at: 0.692, type: 'blank', from: 'c', width: 160 },
+
+  { at: 0.76, type: 'me', text: '저기… 공지 다들 보셨어요?', unread: true },
+  { at: 0.8, type: 'me', text: '계획서 금요일까지예요!', unread: true },
 ];
 
-const PAIN_START = 0.06;
-const PAIN_END = 0.7;
-const PAIN_W = (PAIN_END - PAIN_START) / PAINS.length;
-
-// a→b 상승, b→c 유지(1), c→d 하강
-function trapezoid(p: number, a: number, b: number, c: number, d: number) {
-  if (p <= a || p >= d) return 0;
-  if (p < b) return (p - a) / (b - a);
-  if (p <= c) return 1;
-  return (d - p) / (d - c);
+// 카톡처럼 안 읽은 사람 수가 3 → 0으로 줄어듦
+function unreadCount(p: number) {
+  if (p < 0.85) return 3;
+  if (p < 0.9) return 2;
+  if (p < 0.95) return 1;
+  return 0;
 }
 
-// PainLine opacity와 같은 곡선
-function lineVisibility(p: number, index: number) {
-  const start = PAIN_START + index * PAIN_W;
-  return trapezoid(
-    p,
-    start,
-    start + PAIN_W * 0.35,
-    start + PAIN_W * 0.65,
-    start + PAIN_W
-  );
+// 스크롤을 확 내려도 3 → 2 → 1 → 0을 건너뛰지 않고 하나씩 따라감
+function useSteppedUnread(target: number) {
+  const [value, setValue] = useState(target);
+
+  useEffect(() => {
+    if (value === target) return;
+    const timer = setTimeout(
+      () => setValue(value + (value < target ? 1 : -1)),
+      value < target ? 0 : 350
+    );
+    return () => clearTimeout(timer);
+  }, [value, target]);
+
+  return value;
+}
+
+// 글자 하나: 자기 차례(start~end)가 되면 회색 → 검정
+function PainChar({
+  progress,
+  start,
+  end,
+  char,
+}: {
+  progress: MotionValue<number>;
+  start: number;
+  end: number;
+  char: string;
+}) {
+  const color = useTransform(progress, [start, end], ['#B0B8C1', '#2C2C2C']);
+
+  return <motion.span style={{ color }}>{char}</motion.span>;
 }
 
 function PainLine({
   progress,
-  index,
+  at,
   lead,
   text,
-}: {
-  progress: MotionValue<number>;
-  index: number;
-  lead: string;
-  text: string;
-}) {
-  const start = PAIN_START + index * PAIN_W;
-  const keys = [
-    start,
-    start + PAIN_W * 0.35,
-    start + PAIN_W * 0.65,
-    start + PAIN_W,
-  ];
-
-  const rotateX = useTransform(progress, keys, [75, 0, 0, -75]);
-  const y = useTransform(progress, keys, [110, 0, 0, -110]);
-  const opacity = useTransform(progress, keys, [0, 1, 1, 0]);
+}: { progress: MotionValue<number> } & (typeof PAINS)[number]) {
+  // 첫 문장(at: 0)은 처음부터 보임
+  const opacity = useTransform(progress, (p) =>
+    at === 0 ? 1 : Math.min(Math.max((p - at + 0.03) / 0.03, 0), 1)
+  );
+  const chars = [...text];
+  const step = FILL / chars.length;
 
   return (
-    <motion.p
-      style={{ rotateX, y, opacity }}
-      className="absolute w-full px-6 text-center text-4xl font-bold md:text-6xl"
+    <motion.li
+      style={{ opacity }}
+      className="text-[clamp(28px,4.7vh,48px)] leading-[1.35] font-bold tracking-[-0.03em] text-[#2C2C2C]"
     >
-      <span className="text-[#B0B8C1]">{lead} </span>
-      <span className="text-[#2C2C2C]">{text}</span>
-    </motion.p>
+      {lead}
+      <br />
+      {/* 스크린리더는 쪼갠 글자 대신 문장을 통째로 읽음 */}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {chars.map((char, i) => (
+          <PainChar
+            key={i}
+            progress={progress}
+            start={at + step * i}
+            end={at + step * (i + 1)}
+            char={char}
+          />
+        ))}
+      </span>
+    </motion.li>
   );
 }
 
-function ToolChip({
-  progress,
-  label,
-  x,
-  y,
-  tone,
-  pains,
-  index,
-}: {
-  progress: MotionValue<number>;
-  label: string;
-  x: number;
-  y: number;
-  tone: keyof typeof TONE;
-  pains: number[];
-  index: number;
-}) {
-  // 기존: 등장 → 마지막에 중앙으로 빨려들어감
-  const tx = useTransform(progress, [0.72, 0.86], [`${x}vw`, '0vw']);
-  const ty = useTransform(progress, [0.72, 0.86], [`${y}vh`, '0vh']);
-  const scale = useTransform(progress, [0.72, 0.86], [1, 0.2]);
-  const opacity = useTransform(progress, [0.02, 0.08, 0.8, 0.86], [0, 1, 1, 0]);
-
-  // 강조: 관련 문장이 보이는 정도 (0~1)
-  const hl = useTransform(progress, (p) =>
-    Math.max(0, ...pains.map((i) => lineVisibility(p, i)))
-  );
-  // 문장 구간 전체에서 비관련 배지를 흐리게 (문장 사이에서 깜빡이지 않도록 구간 전체 기준)
-  const dim = useTransform(progress, (p) =>
-    trapezoid(
-      p,
-      PAIN_START,
-      PAIN_START + PAIN_W * 0.35,
-      PAIN_END - PAIN_W * 0.35,
-      PAIN_END
-    )
-  );
-
-  const focusScale = useTransform(hl, (v) => 1 + v * 0.18);
-  const focusOpacity = useTransform([hl, dim], ([h, d]: number[]) => {
-    return 1 - Math.max(0, d - h) * 0.7;
-  });
-  // 강조될 때 중앙(문장) 쪽으로 살짝 당겨짐
-  const fx = useTransform(hl, (v) => `${-x * 0.18 * v}vw`);
-  const fy = useTransform(hl, (v) => `${-y * 0.18 * v}vh`);
-
+// 점 3개가 하나씩 차례로 튀어오름
+function BouncingDots() {
   return (
-    <motion.div
-      style={{ x: tx, y: ty, scale, opacity, originX: 0, originY: 0 }}
-      className="absolute top-1/2 left-1/2"
-    >
-      <motion.div
-        style={{
-          x: fx,
-          y: fy,
-          scale: focusScale,
-          opacity: focusOpacity,
-          originX: 0,
-          originY: 0,
-        }}
-      >
+    <span className="flex justify-center gap-2">
+      {[0, 1, 2].map((i) => (
         <motion.span
-          animate={{ y: [0, index % 2 ? 8 : -8, 0] }}
+          key={i}
+          animate={{ y: [0, -14, 0] }}
           transition={{
-            duration: 4 + (index % 3),
+            duration: 0.5,
+            delay: i * 0.18,
             repeat: Infinity,
+            repeatDelay: 0.7,
             ease: 'easeInOut',
           }}
-          className="flex -translate-x-1/2 -translate-y-1/2 items-center rounded-2xl shadow-[0_8px_24px_-12px_rgba(44,44,44,0.2)]"
-        >
-          <span
-            className={`rounded-full px-4 py-1.5 text-[15px] font-semibold whitespace-nowrap ${TONE[tone]}`}
+          className="h-3 w-3 rounded-full bg-[#4A6478]"
+        />
+      ))}
+    </span>
+  );
+}
+
+function UnreadCount({ count }: { count: number }) {
+  return (
+    <span className="relative h-8 w-8 self-center">
+      <AnimatePresence>
+        {count > 0 && (
+          // 숫자가 바뀔 때마다 크게 튀어나왔다가 제자리로
+          <motion.span
+            key={count}
+            initial={{ scale: 2.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0, transition: { duration: 0.2 } }}
+            transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+            className="absolute inset-0 flex items-center justify-center rounded-full bg-[#35506A] text-[17px] font-extrabold text-[#FFE500]"
           >
-            {label}
-          </span>
-        </motion.span>
+            {count}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+}
+
+function ChatMessage({
+  message,
+  unread,
+  isFirst,
+}: {
+  message: Message;
+  unread: number;
+  isFirst: boolean;
+}) {
+  if (message.type === 'notice') {
+    return (
+      <div className="ml-auto w-[300px] overflow-hidden rounded-2xl bg-white">
+        <div className="px-5 pt-4 pb-3">
+          <p className="text-[14px] font-bold text-[#2C2C2C]">
+            공지를 올렸습니다
+          </p>
+          <p className="mt-2 text-[13px] leading-[1.5] text-[#5B6470]">
+            이번 주 금요일까지 계획서 제출해 주세요!
+            <br />
+            교수님께 드려야 해서 늦으면 안 돼요
+          </p>
+        </div>
+        <div className="flex items-center justify-between bg-[#F0F2F5] px-5 py-2 text-[12px] text-[#5B6470]">
+          공지 보기
+          <ChevronRight size={14} />
+        </div>
+      </div>
+    );
+  }
+
+  if (message.type === 'me') {
+    return (
+      <div className="flex items-end justify-end gap-1.5">
+        {message.unread && <UnreadCount count={unread} />}
+        <p className="rounded-2xl rounded-br-sm bg-[#FFE500] px-4 py-2.5 text-[15px] font-medium text-[#2C2C2C]">
+          {message.text}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2.5">
+      {/* 같은 사람이 이어서 보내면 프로필은 첫 말풍선에만 */}
+      <span
+        className="h-10 w-10 shrink-0 rounded-full"
+        style={{
+          backgroundColor: isFirst ? COLORS[message.from] : 'transparent',
+        }}
+      />
+      {message.type === 'blank' ? (
+        <span
+          className="h-[42px] rounded-2xl rounded-bl-sm bg-white"
+          style={{ width: message.width }}
+        />
+      ) : (
+        <p className="rounded-2xl rounded-bl-sm bg-white px-4 py-2.5 text-[15px] font-medium text-[#2C2C2C]">
+          {message.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// 바로 앞 메시지와 보낸 사람이 다르면 true
+function isFirstOfGroup(index: number) {
+  const sender = (m?: Message) => (m && 'from' in m ? m.from : 'me');
+  return index === 0 || sender(MESSAGES[index - 1]) !== sender(MESSAGES[index]);
+}
+
+// progress: 문제 제기 진행도, ending: 채팅창이 원으로 바뀌는 진행도 (둘 다 0~1)
+function ChatPanel({
+  progress,
+  ending,
+}: {
+  progress: MotionValue<number>;
+  ending: MotionValue<number>;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [bottoms, setBottoms] = useState<number[]>([]);
+  const [count, setCount] = useState(0);
+  const [targetUnread, setTargetUnread] = useState(3);
+  const unread = useSteppedUnread(targetUnread);
+
+  // 각 메시지의 아래쪽 끝 위치를 재둠
+  useLayoutEffect(() => {
+    const items = [...(listRef.current?.children ?? [])] as HTMLElement[];
+    setBottoms(items.map((el) => el.offsetTop + el.offsetHeight));
+  }, []);
+
+  useMotionValueEvent(progress, 'change', (p) => {
+    setCount(MESSAGES.filter((m) => p >= m.at - 0.008).length);
+    setTargetUnread(unreadCount(p));
+  });
+
+  // 진행도가 at일 때 그 메시지가 채팅창 맨 아래에 오도록 목록 전체를 스크롤에 맞춰 올림
+  const y = useTransform(progress, (p) => {
+    if (bottoms.length === 0) return 0;
+    const points = [MESSAGES[0].at - 0.04, ...MESSAGES.map((m) => m.at)];
+    const offsets = [0, ...bottoms];
+    const next = points.findIndex((point) => p < point);
+    if (next === 0) return 0;
+    if (next === -1) return -offsets[offsets.length - 1];
+    const ratio = (p - points[next - 1]) / (points[next] - points[next - 1]);
+    return -(offsets[next - 1] + (offsets[next] - offsets[next - 1]) * ratio);
+  });
+
+  const waitingOpacity = useTransform(
+    progress,
+    [0, 0.14, 0.18, 1],
+    [1, 1, 0, 0]
+  );
+
+  // 채팅창(480 x 화면 높이)을 가운데로 옮기면서 지름 480 원으로 오려내고, 번지게 함
+  const panelX = useTransform(ending, [0, 0.55, 1], [0, -360, -360]);
+  const clipPath = useTransform(ending, (e) => {
+    const t = Math.min(e / 0.55, 1);
+    const inset = `calc(${50 * t}vh - ${240 * t}px)`;
+    return `inset(${inset} 0px ${inset} 0px round ${240 * t}px)`;
+  });
+  const backgroundColor = useTransform(
+    ending,
+    [0, 0.15, 0.55, 1],
+    ['#B3CFE2', '#B3CFE2', '#DCE4F8', '#DCE4F8']
+  );
+  const chatOpacity = useTransform(ending, [0, 0.35, 1], [1, 0, 0]);
+  const scale = useTransform(ending, [0, 0.35, 0.65, 1], [1, 1, 1.15, 1.15]);
+  const filter = useTransform(ending, (e) => {
+    const t = Math.min(Math.max((e - 0.3) / 0.35, 0), 1);
+    return t === 0 ? 'none' : `blur(${40 * t}px)`;
+  });
+
+  return (
+    // 번짐(filter)은 바깥, 오려내기(clipPath)는 안쪽에 둬야 원 가장자리가 부드럽게 번짐
+    <motion.div
+      aria-hidden
+      style={{ x: panelX, scale, filter }}
+      className="h-full w-[480px] shrink-0"
+    >
+      <motion.div
+        style={{ clipPath, backgroundColor }}
+        className="relative h-full overflow-hidden"
+      >
+        {/* 팀원을 기다리는 장면 */}
+        <motion.div
+          style={{ opacity: waitingOpacity }}
+          className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center"
+        >
+          <BouncingDots />
+          <p className="mt-6 text-[20px] font-semibold text-[#4A6478]">
+            팀원 구해야 하는데
+          </p>
+        </motion.div>
+
+        <motion.div
+          ref={listRef}
+          style={{ y, opacity: chatOpacity }}
+          className="absolute inset-x-0 top-[calc(100%-40px)] flex flex-col px-5"
+        >
+          {MESSAGES.map((message, i) => (
+            <motion.div
+              key={message.at}
+              initial={false}
+              animate={
+                i < count
+                  ? { opacity: 1, scale: 1 }
+                  : { opacity: 0, scale: 0.7 }
+              }
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className={`${isFirstOfGroup(i) ? 'pt-5' : 'pt-2'} ${
+                'from' in message ? 'origin-bottom-left' : 'origin-bottom-right'
+              }`}
+            >
+              <ChatMessage
+                message={message}
+                unread={i < count ? unread : 3}
+                isFirst={isFirstOfGroup(i)}
+              />
+            </motion.div>
+          ))}
+        </motion.div>
       </motion.div>
     </motion.div>
   );
@@ -187,64 +379,63 @@ export default function ProblemSection({ id }: { id?: string }) {
     target: ref,
     offset: ['start start', 'end end'],
   });
-
-  const questionOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.04, 0.68, 0.72],
-    [0, 1, 1, 0]
+  // 앞 70%는 문제 제기, 뒤 30%는 원으로 바뀌는 전환
+  const progress = useTransform(scrollYProgress, (p) => Math.min(p / 0.7, 1));
+  const ending = useTransform(scrollYProgress, (p) =>
+    Math.max((p - 0.7) / 0.3, 0)
   );
-  const finalOpacity = useTransform(scrollYProgress, [0.84, 0.92], [0, 1]);
-  const finalScale = useTransform(scrollYProgress, [0.84, 0.92], [0.9, 1]);
-  const glowScale = useTransform(scrollYProgress, [0.8, 0.95], [0, 1]);
-  const underline = useTransform(scrollYProgress, [0.9, 0.97], [0, 1]);
+
+  // 왼쪽 글자는 채팅보다 훨씬 천천히 올라가다가, 전환 때 위로 빠지며 사라짐
+  const textY = useTransform(scrollYProgress, (p) => {
+    const intro = 18 * (1 - Math.min(p / 0.53, 1));
+    const outro = 14 * Math.min(Math.max((p - 0.7) / 0.1, 0), 1);
+    return `${intro - outro}vh`;
+  });
+  const textOpacity = useTransform(ending, [0, 0.3, 1], [1, 0, 0]);
+
+  const titleOpacity = useTransform(ending, [0, 0.5, 0.7, 1], [0, 0, 1, 1]);
+  const titleY = useTransform(ending, [0, 0.5, 0.7, 1], [40, 40, 0, 0]);
+  const underline = useTransform(ending, [0, 0.66, 0.82, 1], [0, 0, 1, 1]);
 
   return (
-    <section id={id} ref={ref} className="relative h-[500vh] bg-white">
-      <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
-        {TOOLS.map((t, i) => (
-          <ToolChip key={t.label} progress={scrollYProgress} index={i} {...t} />
-        ))}
+    <section id={id} ref={ref} className="relative h-[820vh]">
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <div className="mx-auto flex h-full max-w-[1248px] justify-between px-6">
+          <motion.div
+            style={{ y: textY, opacity: textOpacity }}
+            className="flex flex-col justify-center pt-20"
+          >
+            <h2 className="mb-[4vh] text-[clamp(34px,5.8vh,60px)] leading-[1.3] font-bold tracking-[-0.03em] text-[#2C2C2C]">
+              팀플, 시작도 전에
+              <br />
+              지친 적 있죠?
+            </h2>
+            <ul className="flex flex-col gap-[2vh]">
+              {PAINS.map((pain) => (
+                <PainLine key={pain.lead} progress={progress} {...pain} />
+              ))}
+            </ul>
+          </motion.div>
 
-        <motion.p
-          style={{ opacity: questionOpacity }}
-          className="absolute top-[30%] text-[16px] font-semibold text-[#5E92F0]"
-        >
-          지금 팀플, 이렇지 않나요?
-        </motion.p>
-
-        <div
-          className="relative flex h-40 w-full items-center justify-center"
-          style={{ perspective: 900, transformStyle: 'preserve-3d' }}
-        >
-          {PAINS.map((p, i) => (
-            <PainLine
-              key={p.lead}
-              progress={scrollYProgress}
-              index={i}
-              {...p}
-            />
-          ))}
+          <ChatPanel progress={progress} ending={ending} />
         </div>
 
+        {/* 문제 제기 → 모이미 */}
         <motion.div
-          aria-hidden
-          style={{ scale: glowScale }}
-          className="absolute h-[560px] w-[560px] rounded-full bg-[#DCE6FA] blur-3xl"
-        />
-        <motion.div
-          style={{ opacity: finalOpacity, scale: finalScale }}
-          className="absolute px-6 text-center"
+          style={{ opacity: titleOpacity, y: titleY }}
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
-          <p className="mb-4 text-xl font-semibold text-[#818893]">
-            흩어진 팀플
-          </p>
-          <h2 className="text-5xl font-bold text-[#2C2C2C] md:text-7xl">
+          <h2 className="relative text-[60px] leading-[1.3] font-bold tracking-[-0.03em] text-[#2C2C2C]">
+            <span className="absolute inset-x-0 bottom-full mb-[72px] text-center text-[28px] font-semibold text-[#8A929E]">
+              흩어진 팀플
+            </span>
             이제{' '}
-            <span className="relative inline-block text-[#5E92F0]">
+            <span className="relative inline-block text-[#4B94F5]">
               모이미
               <motion.span
+                aria-hidden
                 style={{ scaleX: underline }}
-                className="absolute inset-x-0 -bottom-2 h-[5px] origin-left rounded-full bg-[#5E92F0]"
+                className="absolute inset-x-0 bottom-0 h-[5px] origin-left rounded-full bg-[#4B94F5]"
               />
             </span>{' '}
             하나로
