@@ -101,7 +101,7 @@ function PainChar({
   end: number;
   char: string;
 }) {
-  const color = useTransform(progress, [start, end], ['#B0B8C1', '#2C2C2C']);
+  const color = useTransform(progress, [start, end], ['#B0B8C1', '#3c3c3c']);
 
   return <motion.span style={{ color }}>{char}</motion.span>;
 }
