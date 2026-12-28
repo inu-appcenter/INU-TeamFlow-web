@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { TEXT_HOVER } from './textHover';
 
-const FAQS = [
+export const FAQS = [
   {
     q: '인천대 학생만 쓸 수 있나요?',
     a: '네, 인천대학교 학생을 위한 서비스예요. 모집글을 쓰거나 팀을 만들 때는 학교 인증이 필요해요.',

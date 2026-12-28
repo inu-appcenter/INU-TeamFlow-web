@@ -14,7 +14,7 @@ import { ChevronRight } from 'lucide-react';
 import FadeIn from './FadeIn';
 
 // at: 스크롤 진행도(0~1)가 이 값을 넘으면 나타남
-const PAINS = [
+export const PAINS = [
   { at: 0, lead: '팀원은', text: '에타에 글 올리고 하루 종일 기다리고' },
   { at: 0.2, lead: '일정은', text: '“다들 언제 돼요?”만 세 번째' },
   { at: 0.46, lead: '공지는', text: '어제 올렸는데 벌써 안 보이고' },
@@ -22,7 +22,7 @@ const PAINS = [
 ];
 
 // 한 문장이 첫 글자부터 끝 글자까지 다 칠해지는 데 걸리는 스크롤 구간
-const FILL = 0.14;
+export const FILL = 0.14;
 
 const COLORS = { a: '#DDF5DD', b: '#F6E1F5', c: '#FFF0C8' } as const;
 
@@ -34,7 +34,7 @@ type Message = { at: number } & (
   | { type: 'blank'; from: keyof typeof COLORS; width: number }
 );
 
-const MESSAGES: Message[] = [
+export const MESSAGES: Message[] = [
   { at: 0.21, type: 'me', text: '다들 언제 돼요?' },
   { at: 0.25, type: 'other', from: 'a', text: '저 화목이요' },
   { at: 0.28, type: 'other', from: 'b', text: '저는 화목 안 돼요' },
@@ -66,7 +66,7 @@ const MESSAGES: Message[] = [
 ];
 
 // 카톡처럼 안 읽은 사람 수가 3 → 0으로 줄어듦
-function unreadCount(p: number) {
+export function unreadCount(p: number) {
   if (p < 0.85) return 3;
   if (p < 0.9) return 2;
   if (p < 0.95) return 1;
@@ -74,7 +74,7 @@ function unreadCount(p: number) {
 }
 
 // 스크롤을 확 내려도 3 → 2 → 1 → 0을 건너뛰지 않고 하나씩 따라감
-function useSteppedUnread(target: number) {
+export function useSteppedUnread(target: number) {
   const [value, setValue] = useState(target);
 
   useEffect(() => {
@@ -90,7 +90,7 @@ function useSteppedUnread(target: number) {
 }
 
 // 글자 하나: 자기 차례(start~end)가 되면 회색 → 검정
-function PainChar({
+export function PainChar({
   progress,
   start,
   end,
@@ -144,7 +144,7 @@ function PainLine({
 }
 
 // 점 3개가 하나씩 차례로 튀어오름
-function BouncingDots() {
+export function BouncingDots() {
   return (
     <span className="flex justify-center gap-2">
       {[0, 1, 2].map((i) => (
@@ -187,7 +187,7 @@ function UnreadCount({ count }: { count: number }) {
   );
 }
 
-function ChatMessage({
+export function ChatMessage({
   message,
   unread,
   isFirst,
@@ -252,7 +252,7 @@ function ChatMessage({
 }
 
 // 바로 앞 메시지와 보낸 사람이 다르면 true
-function isFirstOfGroup(index: number) {
+export function isFirstOfGroup(index: number) {
   const sender = (m?: Message) => (m && 'from' in m ? m.from : 'me');
   return index === 0 || sender(MESSAGES[index - 1]) !== sender(MESSAGES[index]);
 }
