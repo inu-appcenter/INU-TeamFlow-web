@@ -17,6 +17,7 @@ import {
   getApplicationDetail,
   updateApplicationStatus,
   cancelApplication,
+  getInfoPostRecruitments,
 } from "@moimi/core/api/recruitment";
 import type {
   RecruitmentCreateRequest,
@@ -167,3 +168,14 @@ export const useCancelApplication = () => {
     },
   });
 };
+
+// 정보글 하나에 붙는 모집글은 많지 않아서 한 번에 받고, 탭·페이지는 화면에서 나눔
+const INFO_POST_RECRUITMENTS_FETCH_SIZE = 100;
+
+export const useInfoPostRecruitments = (infoPostId: number, enabled = true) =>
+  useQuery({
+    queryKey: [...recruitmentKeys.all(), "infoPost", infoPostId],
+    queryFn: () =>
+      getInfoPostRecruitments(infoPostId, 0, INFO_POST_RECRUITMENTS_FETCH_SIZE),
+    enabled: enabled && !!infoPostId,
+  });

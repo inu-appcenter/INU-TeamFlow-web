@@ -1,10 +1,17 @@
+'use client';
+
+import { useState } from 'react';
+import InfoPostRecruitmentsModal from '@/components/infoPost/InfoPostRecruitmentsModal';
 import { infoPostCategoryMap } from '@moimi/core/constants/infoPost';
 import { formatDate } from '@/utils/date/formatDate';
 import type { InfoPostDetailContentProps } from '@moimi/core/types/infoPostDetail';
+import { ChevronRight } from 'lucide-react';
 
 export default function InfoPostDetailContent({
   infoPost,
 }: InfoPostDetailContentProps) {
+  const [isRecruitmentsOpen, setIsRecruitmentsOpen] = useState(false);
+  const recruitmentCount = infoPost.recruitmentCount ?? 0;
   return (
     <div className="px-8 py-7 sm:px-10 sm:py-10">
       <h1 className="text-[24px] font-bold text-[#2C2C2C] sm:text-3xl">
@@ -20,9 +27,18 @@ export default function InfoPostDetailContent({
         <span className="text-[#989898]">작성일</span>
         <span className="text-[#2C2C2C]">{formatDate(infoPost.createdAt)}</span>
         <span className="text-[#989898]">모집글</span>
-        <span className="text-[#2C2C2C]">
-          연결된 모집글 {infoPost.recruitmentCount ?? 0}개
-        </span>
+        {recruitmentCount > 0 ? (
+          <button
+            type="button"
+            onClick={() => setIsRecruitmentsOpen(true)}
+            className="flex w-fit cursor-pointer items-center gap-1 rounded-full bg-[#EEF1F5] py-1.5 pr-2.5 pl-3.5 text-[10px] font-medium text-[#2C2C2C]/70 transition-all duration-150 active:scale-95 sm:text-[12px]"
+          >
+            연결된 모집글 {recruitmentCount}개
+            <ChevronRight color="#2C2C2C99" size={15} strokeWidth={2.5} />
+          </button>
+        ) : (
+          <span className="text-[#2C2C2C]">연결된 모집글 0개</span>
+        )}
         {infoPost.sourceUrl && (
           <>
             <span className="text-[#989898]">원문 링크</span>
@@ -55,6 +71,12 @@ export default function InfoPostDetailContent({
               />
             ))}
         </div>
+      )}
+      {isRecruitmentsOpen && (
+        <InfoPostRecruitmentsModal
+          infoPostId={infoPost.infoPostId}
+          onClose={() => setIsRecruitmentsOpen(false)}
+        />
       )}
     </div>
   );
