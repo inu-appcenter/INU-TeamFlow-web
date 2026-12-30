@@ -31,7 +31,7 @@ function BrowserFrame({ shot }: { shot: Shot }) {
   );
 }
 
-// 스크롤 리빌: 화면 아래에서 들어와 가운데쯤 올 때까지 스크롤한 만큼 나타남
+
 function FeatureRow({
   label,
   title,
@@ -49,12 +49,12 @@ function FeatureRow({
     offset: ['start 0.95', 'center 0.55'],
   });
 
-  // 화면 → 라벨 → 제목 순서로 나타남
+
   const imageOpacity = useTransform(scrollYProgress, [0, 0.45, 1], [0, 1, 1]);
   const imageY = useTransform(scrollYProgress, [0, 0.8, 1], [140, 0, 0]);
   const imageScale = useTransform(scrollYProgress, [0, 0.8, 1], [0.88, 1, 1]);
 
-  // 글자는 자기가 있는 쪽 바깥에서 들어옴
+ 
   const from = reverse ? 80 : -80;
   const labelOpacity = useTransform(
     scrollYProgress,
@@ -106,7 +106,7 @@ function FeatureRow({
   );
 }
 
-// 투표로 정한 시간이 캘린더로 이어지는 느낌으로 겹침
+
 function VoteAndCalendar() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({

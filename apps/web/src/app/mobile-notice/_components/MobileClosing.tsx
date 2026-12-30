@@ -9,13 +9,11 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { Check, Copy } from 'lucide-react';
 import Clouds from '@/components/landing/Clouds';
 import FadeIn from '@/components/landing/FadeIn';
 
 const SITE_URL = 'https://moimi.inuappcenter.kr';
 const CONTACT_EMAIL = 'moimi.official@gmail.com';
-// ⚠️ App Store 주소를 넣으면 다운로드 버튼이 나타남
 const APP_STORE_URL = 'https://apps.apple.com/kr/app/id6835008668';
 
 function useCopy(text: string) {
@@ -51,7 +49,6 @@ export default function MobileClosing({
   });
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
 
-  // 히어로와 반대로, 뒤 구름 → 앞 구름 → 푸터 순서로 올라옴
   const backCloudY = useTransform(progress, [0, 0.75], ['18cqh', '0cqh'], {
     ease: easeOut,
   });
@@ -72,7 +69,7 @@ export default function MobileClosing({
 
         <motion.div
           style={{ y: textY }}
-          className="absolute inset-x-0 top-[13cqh] mx-auto max-w-[480px] px-6 text-center"
+          className="absolute inset-x-0 top-[18cqh] mx-auto max-w-[480px] px-6 text-center"
         >
           <FadeIn>
             <p className="text-[16px] font-semibold text-[#7C8590]">
@@ -83,7 +80,7 @@ export default function MobileClosing({
               <br />
               팀을 모아보세요
             </h2>
-            <p className="mt-6 text-[14px] leading-[1.6] text-[#5B6470]">
+            <p className="mt-6 text-[13px] leading-[1.6] text-[#5B6470]">
               아이폰은 App Store 앱으로,
               <br />
               안드로이드는 PC나 태블릿 웹으로 이용할 수 있어요
@@ -121,7 +118,6 @@ export default function MobileClosing({
             <button
               type="button"
               onClick={async () => {
-                // 복사가 막힌 환경이면 메일 앱으로 연결
                 if (!(await email.copy())) {
                   window.location.href = `mailto:${CONTACT_EMAIL}`;
                 }

@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { FAQS } from '@/components/landing/FaqSection';
 
-// 시간표 배경에서 색칠할 칸 (1칸 = 화면 폭의 1/5 x 72px)
 const CELLS = [
   { x: 0, y: 1, color: '#DDF5DD' },
   { x: 4, y: 1, color: '#F6E1F5' },

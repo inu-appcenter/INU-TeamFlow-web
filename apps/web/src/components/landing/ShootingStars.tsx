@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 
-// top/left: 시작 위치, length: 꼬리 길이(px), delay·rest: 시작 시점·쉬는 시간(초)
 const STARS = [
   { top: '4%', left: '34%', length: 180, delay: 0.4, rest: 5.2 },
   { top: '-4%', left: '62%', length: 240, delay: 2.1, rest: 6.4 },
@@ -21,7 +20,6 @@ export default function ShootingStars() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       {STARS.map((star) => (
-        // 바깥에서 기울이고, 안에서 기울어진 방향으로 직선 이동 (오른쪽 위 → 왼쪽 아래)
         <div
           key={star.left}
           className="absolute rotate-[-35deg]"

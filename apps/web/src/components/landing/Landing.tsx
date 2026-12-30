@@ -20,7 +20,6 @@ import MoimiLogo from './MoimiLogo';
 import ProblemSection from './ProblemSection';
 import StartButton from './StartButton';
 
-// ⚠️ App Store 주소를 넣으면 마무리 섹션에 다운로드 버튼이 나타남
 const APP_STORE_URL = '';
 const CONTACT_EMAIL = 'moimi.official@gmail.com';
 
@@ -75,7 +74,6 @@ function ContactButton() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // 복사가 막힌 환경이면 메일 앱으로 연결
       window.location.href = `mailto:${CONTACT_EMAIL}`;
     }
   };
@@ -99,18 +97,17 @@ function Closing() {
   });
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
 
-  // 히어로와 반대로, 뒤 구름 → 앞 구름 → 푸터 순서로 올라옴
   const backCloudY = useTransform(progress, [0, 0.75], ['18vh', '0vh'], {
     ease: easeOut,
   });
   const frontCloudY = useTransform(progress, [0, 0.85], ['45vh', '0vh'], {
     ease: easeOut,
   });
-  // 푸터는 앞 구름과 같은 거리·같은 속도로, 한 박자만 늦게 따라 올라옴
+
   const footerY = useTransform(progress, [0.08, 0.93], ['45vh', '0vh'], {
     ease: easeOut,
   });
-  const footerOpacity = useTransform(progress, [0.45, 0.95], [0, 1]);
+
   const textY = useTransform(progress, [0, 0.9, 1], ['8vh', '0vh', '0vh']);
 
   return (
@@ -176,7 +173,6 @@ function Closing() {
 
 export default function Landing() {
   return (
-    // 기기에서 '모션 줄이기'를 켠 사람에게는 이동 애니메이션을 끔
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen min-w-[1280px] overflow-x-clip bg-[#F8FAFD] text-[#2C2C2C]">
         <Header />

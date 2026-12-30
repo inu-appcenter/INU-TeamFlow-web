@@ -1,5 +1,13 @@
-// 로고를 글자별로 나눈 벡터. 히어로에서 M / o / imi를 따로 움직이기 위해 분리함
-// 좌표 기준: 전체 높이 433, o는 M과 바닥선이 같음
+'use client';
+
+import { useEffect, useRef } from 'react';
+import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+
 const M_PATH =
   'M117.5 423.0C141.6 420.2 156.7 412.0 167.3 396.0C177.5 380.4 179.0 362.3 174.0 315.0C170.1 278.6 168.6 231.7 171.0 221.2C176.6 197.2 202.8 193.4 214.0 215.1C217.3 221.3 219.0 230.6 220.5 249.1C224.1 292.6 235.0 307.2 267.1 311.1C297.6 314.8 321.8 301.9 329.0 278.2C331.0 271.7 331.5 268.1 334.5 239.9C335.3 231.8 336.8 223.9 338.1 220.6C347.8 194.5 376.5 194.6 382.6 220.7C385.4 232.6 384.1 279.9 380.0 316.0C374.0 368.9 377.1 387.7 394.3 405.1C417.3 428.3 470.7 429.9 503.0 408.5C534.6 387.5 548.1 351.8 552.1 278.9C555.2 223.6 548.1 138.2 537.8 107.0C510.0 22.0 416.8 -15.4 347.6 30.8C323.9 46.6 300.5 77.9 288.0 110.2C286.5 114.2 284.9 117.5 284.4 117.7C283.9 117.9 281.1 113.2 278.1 107.3C246.6 43.7 201.3 10.9 145.0 10.9C77.7 10.8 23.4 59.5 10.1 132.0C3.2 169.5 -1.0 248.9 2.0 284.0C5.8 328.0 8.2 341.6 15.7 362.0C31.7 405.3 70.1 428.4 117.5 423.0Z';
 const O_PATH =
@@ -51,17 +59,75 @@ function Face() {
   );
 }
 
-// 로고의 o (모아 얼굴)
+const toLook = (distance: number) => distance / (Math.abs(distance) + 250);
+
 export function LogoO({ className }: PartProps) {
+  const ref = useRef<SVGSVGElement>(null);
+  const reduce = useReducedMotion();
+
+  const lookX = useSpring(0, { stiffness: 150, damping: 18 });
+  const lookY = useSpring(0, { stiffness: 150, damping: 18 });
+
+  const faceX = useTransform(lookX, (v) => v * 14);
+  const faceY = useTransform(lookY, (v) => v * 12);
+  const eyesX = useTransform(lookX, (v) => v * 18);
+  const eyesY = useTransform(lookY, (v) => v * 16);
+  const mouthX = useTransform(lookX, (v) => v * 9);
+  const mouthY = useTransform(lookY, (v) => v * 7);
+
+  useEffect(() => {
+    if (reduce) return;
+
+    const handleMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || !ref.current) return;
+      const rect = ref.current.getBoundingClientRect();
+      lookX.set(toLook(e.clientX - (rect.left + rect.width / 2)));
+      lookY.set(toLook(e.clientY - (rect.top + rect.height / 2)));
+    };
+
+    const handleLeave = () => {
+      lookX.set(0);
+      lookY.set(0);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    document.documentElement.addEventListener('pointerleave', handleLeave);
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      document.documentElement.removeEventListener('pointerleave', handleLeave);
+    };
+  }, [reduce, lookX, lookY]);
+
   return (
     <svg
+      ref={ref}
       viewBox="0 102 372 325"
       className={className}
       style={{ overflow: 'visible' }}
       aria-hidden
     >
       <path d={O_PATH} fill="#6694E8" />
-      <Face />
+      <motion.g style={{ x: faceX, y: faceY }}>
+        <path d={FACE_PATH} fill="#fff" />
+        <motion.g style={{ x: eyesX, y: eyesY }}>
+          <motion.path
+            d={EYES_PATH}
+            fill="#020A3A"
+            fillRule="evenodd"
+            animate={reduce ? undefined : { scaleY: [1, 0.08, 1, 0.08, 1] }}
+            transition={{
+              duration: 0.5,
+              times: [0, 0.2, 0.45, 0.7, 1],
+              delay: 1.5,
+              repeat: Infinity,
+              repeatDelay: 4.5,
+            }}
+          />
+        </motion.g>
+        <motion.g style={{ x: mouthX, y: mouthY }}>
+          <path d={MOUTH_PATH} fill="#6694E8" />
+        </motion.g>
+      </motion.g>
     </svg>
   );
 }

@@ -5,7 +5,7 @@ import { ArrowDown } from 'lucide-react';
 
 export default function ScrollHint({ targetId }: { targetId: string }) {
   const { scrollY } = useScroll();
-  // 스크롤을 시작하면 바로 사라짐
+
   const opacity = useTransform(scrollY, [0, 40, 200], [1, 1, 0]);
 
   const handleClick = () => {
