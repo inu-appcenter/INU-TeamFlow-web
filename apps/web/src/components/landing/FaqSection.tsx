@@ -86,7 +86,6 @@ export default function FaqSection({ id }: { id?: string }) {
                   onClick={() => setOpenIndex(open ? null : i)}
                   className="group flex w-full cursor-pointer items-center justify-between py-5 text-left text-[22px] font-semibold tracking-[-0.02em] text-[#2C2C2C]"
                 >
-                  {/* 열려 있으면 물든 상태 유지 */}
                   <span className={open ? undefined : TEXT_HOVER}>{faq.q}</span>
                   <ChevronDown
                     size={24}

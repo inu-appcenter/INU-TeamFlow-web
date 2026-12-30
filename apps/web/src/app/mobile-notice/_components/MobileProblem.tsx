@@ -20,12 +20,9 @@ import {
   useSteppedUnread,
 } from '@/components/landing/ProblemSection';
 
-// 채팅창이 시작되는 높이 (위쪽은 문장 자리)
 const CHAT_TOP = 176;
-// 전환 때 만들어지는 원의 반지름
 const RADIUS = 150;
 
-// 웹은 네 문장이 쌓이지만, 모바일은 자리가 좁아서 한 문장씩 바뀜
 function PainLine({
   progress,
   index,
@@ -36,7 +33,6 @@ function PainLine({
   const { at, lead, text } = PAINS[index];
   const nextAt = PAINS[index + 1]?.at;
 
-  // 다음 문장이 나오기 직전에 위로 빠지며 사라짐
   const visibility = (p: number) => {
     const fadeIn = at === 0 ? 1 : (p - at) / 0.03;
     const fadeOut = nextAt === undefined ? 1 : (nextAt - p) / 0.03;
@@ -58,7 +54,7 @@ function PainLine({
     >
       {lead}
       <br />
-      {/* 스크린리더는 쪼갠 글자 대신 문장을 통째로 읽음 */}
+
       <span className="sr-only">{text}</span>
       <span aria-hidden>
         {chars.map((char, i) => (
@@ -75,7 +71,6 @@ function PainLine({
   );
 }
 
-// progress: 문제 제기 진행도, ending: 채팅창이 원으로 바뀌는 진행도 (둘 다 0~1)
 function ChatPanel({
   progress,
   ending,
@@ -89,7 +84,6 @@ function ChatPanel({
   const [targetUnread, setTargetUnread] = useState(3);
   const unread = useSteppedUnread(targetUnread);
 
-  // 각 메시지의 아래쪽 끝 위치를 재둠
   useLayoutEffect(() => {
     const items = [...(listRef.current?.children ?? [])] as HTMLElement[];
     setBottoms(items.map((el) => el.offsetTop + el.offsetHeight));
@@ -100,7 +94,6 @@ function ChatPanel({
     setTargetUnread(unreadCount(p));
   });
 
-  // 진행도가 at일 때 그 메시지가 맨 아래에 오도록 목록 전체를 스크롤에 맞춰 올림
   const y = useTransform(progress, (p) => {
     if (bottoms.length === 0) return 0;
     const points = [MESSAGES[0].at - 0.04, ...MESSAGES.map((m) => m.at)];
@@ -118,7 +111,6 @@ function ChatPanel({
     [1, 1, 0, 0]
   );
 
-  // 화면 전체 크기 상자를 채팅창 모양으로 오려뒀다가, 가운데 원 모양으로 바꿈
   const clipPath = useTransform(ending, (e) => {
     const t = Math.min(e / 0.55, 1);
     const toCircle = `${50 * t}% - ${RADIUS * t}px`;
@@ -137,13 +129,11 @@ function ChatPanel({
   });
 
   return (
-    // 번짐(filter)은 바깥, 오려내기(clipPath)는 안쪽에 둬야 원 가장자리가 부드럽게 번짐
     <motion.div aria-hidden style={{ filter }} className="absolute inset-0">
       <motion.div
         style={{ clipPath, backgroundColor }}
         className="relative h-full overflow-hidden"
       >
-        {/* 팀원을 기다리는 장면 */}
         <motion.div
           style={{
             opacity: waitingOpacity,
@@ -200,7 +190,7 @@ export default function MobileProblem({
     target: ref,
     offset: ['start start', 'end end'],
   });
-  // 앞 70%는 문제 제기, 뒤 30%는 원으로 바뀌는 전환
+
   const progress = useTransform(scrollYProgress, (p) => Math.min(p / 0.7, 1));
   const ending = useTransform(scrollYProgress, (p) =>
     Math.max((p - 0.7) / 0.3, 0)
@@ -232,7 +222,6 @@ export default function MobileProblem({
 
         <ChatPanel progress={progress} ending={ending} />
 
-        {/* 문제 제기 → 모이미 */}
         <motion.div
           style={{ opacity: titleOpacity, y: titleY }}
           className="pointer-events-none absolute inset-0 flex items-center justify-center"

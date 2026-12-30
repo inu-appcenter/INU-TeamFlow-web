@@ -9,7 +9,6 @@ type ContainerRef = React.RefObject<HTMLElement | null>;
 const CARD_CLASS =
   'rounded-2xl bg-white shadow-[0_16px_40px_-20px_rgba(44,80,140,0.3)]';
 
-// 스크롤한 만큼 아래에서 올라오며 나타남. index가 클수록 늦게 올라옴
 function Reveal({
   containerRef,
   index = 0,
@@ -43,7 +42,6 @@ function Reveal({
   const x = useTransform(scrollYProgress, [0, start, 1], [fromX, fromX, 0]);
 
   return (
-    // 바깥은 위치를 재는 용도라 움직이지 않음
     <div ref={ref} className={className}>
       <motion.div style={{ opacity, x, y }}>{children}</motion.div>
     </div>
@@ -141,7 +139,7 @@ function RecruitCards({ containerRef }: { containerRef: ContainerRef }) {
 
 const VOTE_DAYS = [25, 26, 27, 28];
 const VOTE_HOURS = [18, 19, 20, 21];
-// 30분 단위 칸 (0: 없음, 1: 일부 가능, 2: 많이 가능)
+
 const VOTE_ROWS = [
   [0, 0, 0, 0],
   [0, 0, 0, 0],
@@ -180,7 +178,6 @@ function VoteAndCalendar({ containerRef }: { containerRef: ContainerRef }) {
             ))}
             {VOTE_ROWS.map((row, i) => (
               <Fragment key={i}>
-                {/* 한 시간이 두 칸이라 짝수 줄에만 시간 표시 */}
                 <span className="text-[11px] leading-5 text-[#989898]">
                   {i % 2 === 0 && VOTE_HOURS[i / 2]}
                 </span>
@@ -197,7 +194,6 @@ function VoteAndCalendar({ containerRef }: { containerRef: ContainerRef }) {
         </div>
       </Reveal>
 
-      {/* 투표 카드 오른쪽 아래에 대각선으로 겹침 */}
       <Reveal
         containerRef={containerRef}
         index={1}
@@ -268,7 +264,6 @@ function NoticeList({ containerRef }: { containerRef: ContainerRef }) {
       </Reveal>
       {NOTICES.map((notice, i) => (
         <Reveal key={notice.title} containerRef={containerRef} index={i}>
-          {/* 안 읽은 공지는 왼쪽 테두리만 두껍고 파랗게 */}
           <div
             className={`rounded-lg px-4 py-3.5 ${CARD_CLASS} ${
               notice.unread ? 'border-l-[5px] border-l-[#5E92F0]' : ''

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+
 import {
   AnimatePresence,
   motion,
@@ -11,9 +11,7 @@ import {
   type MotionValue,
 } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
-import FadeIn from './FadeIn';
 
-// at: 스크롤 진행도(0~1)가 이 값을 넘으면 나타남
 export const PAINS = [
   { at: 0, lead: '팀원은', text: '에타에 글 올리고 하루 종일 기다리고' },
   { at: 0.2, lead: '일정은', text: '“다들 언제 돼요?”만 세 번째' },
@@ -21,7 +19,6 @@ export const PAINS = [
   { at: 0.76, lead: '단톡방은', text: '다 읽었는데 답이 없고' },
 ];
 
-// 한 문장이 첫 글자부터 끝 글자까지 다 칠해지는 데 걸리는 스크롤 구간
 export const FILL = 0.14;
 
 const COLORS = { a: '#DDF5DD', b: '#F6E1F5', c: '#FFF0C8' } as const;
@@ -65,7 +62,6 @@ export const MESSAGES: Message[] = [
   { at: 0.8, type: 'me', text: '계획서 금요일까지예요!', unread: true },
 ];
 
-// 카톡처럼 안 읽은 사람 수가 3 → 0으로 줄어듦
 export function unreadCount(p: number) {
   if (p < 0.85) return 3;
   if (p < 0.9) return 2;
@@ -73,7 +69,6 @@ export function unreadCount(p: number) {
   return 0;
 }
 
-// 스크롤을 확 내려도 3 → 2 → 1 → 0을 건너뛰지 않고 하나씩 따라감
 export function useSteppedUnread(target: number) {
   const [value, setValue] = useState(target);
 
@@ -89,7 +84,6 @@ export function useSteppedUnread(target: number) {
   return value;
 }
 
-// 글자 하나: 자기 차례(start~end)가 되면 회색 → 검정
 export function PainChar({
   progress,
   start,
@@ -112,7 +106,6 @@ function PainLine({
   lead,
   text,
 }: { progress: MotionValue<number> } & (typeof PAINS)[number]) {
-  // 첫 문장(at: 0)은 처음부터 보임
   const opacity = useTransform(progress, (p) =>
     at === 0 ? 1 : Math.min(Math.max((p - at + 0.03) / 0.03, 0), 1)
   );
@@ -126,7 +119,7 @@ function PainLine({
     >
       {lead}
       <br />
-      {/* 스크린리더는 쪼갠 글자 대신 문장을 통째로 읽음 */}
+
       <span className="sr-only">{text}</span>
       <span aria-hidden>
         {chars.map((char, i) => (
@@ -143,7 +136,6 @@ function PainLine({
   );
 }
 
-// 점 3개가 하나씩 차례로 튀어오름
 export function BouncingDots() {
   return (
     <span className="flex justify-center gap-2">
@@ -170,7 +162,6 @@ function UnreadCount({ count }: { count: number }) {
     <span className="relative h-8 w-8 self-center">
       <AnimatePresence>
         {count > 0 && (
-          // 숫자가 바뀔 때마다 크게 튀어나왔다가 제자리로
           <motion.span
             key={count}
             initial={{ scale: 2.4, opacity: 0 }}
@@ -230,7 +221,6 @@ export function ChatMessage({
 
   return (
     <div className="flex items-center gap-2.5">
-      {/* 같은 사람이 이어서 보내면 프로필은 첫 말풍선에만 */}
       <span
         className="h-10 w-10 shrink-0 rounded-full"
         style={{
@@ -251,13 +241,11 @@ export function ChatMessage({
   );
 }
 
-// 바로 앞 메시지와 보낸 사람이 다르면 true
 export function isFirstOfGroup(index: number) {
   const sender = (m?: Message) => (m && 'from' in m ? m.from : 'me');
   return index === 0 || sender(MESSAGES[index - 1]) !== sender(MESSAGES[index]);
 }
 
-// progress: 문제 제기 진행도, ending: 채팅창이 원으로 바뀌는 진행도 (둘 다 0~1)
 function ChatPanel({
   progress,
   ending,
@@ -271,7 +259,6 @@ function ChatPanel({
   const [targetUnread, setTargetUnread] = useState(3);
   const unread = useSteppedUnread(targetUnread);
 
-  // 각 메시지의 아래쪽 끝 위치를 재둠
   useLayoutEffect(() => {
     const items = [...(listRef.current?.children ?? [])] as HTMLElement[];
     setBottoms(items.map((el) => el.offsetTop + el.offsetHeight));
@@ -282,7 +269,6 @@ function ChatPanel({
     setTargetUnread(unreadCount(p));
   });
 
-  // 진행도가 at일 때 그 메시지가 채팅창 맨 아래에 오도록 목록 전체를 스크롤에 맞춰 올림
   const y = useTransform(progress, (p) => {
     if (bottoms.length === 0) return 0;
     const points = [MESSAGES[0].at - 0.04, ...MESSAGES.map((m) => m.at)];
@@ -300,7 +286,6 @@ function ChatPanel({
     [1, 1, 0, 0]
   );
 
-  // 채팅창(480 x 화면 높이)을 가운데로 옮기면서 지름 480 원으로 오려내고, 번지게 함
   const panelX = useTransform(ending, [0, 0.55, 1], [0, -360, -360]);
   const clipPath = useTransform(ending, (e) => {
     const t = Math.min(e / 0.55, 1);
@@ -320,7 +305,6 @@ function ChatPanel({
   });
 
   return (
-    // 번짐(filter)은 바깥, 오려내기(clipPath)는 안쪽에 둬야 원 가장자리가 부드럽게 번짐
     <motion.div
       aria-hidden
       style={{ x: panelX, scale, filter }}
@@ -330,7 +314,6 @@ function ChatPanel({
         style={{ clipPath, backgroundColor }}
         className="relative h-full overflow-hidden"
       >
-        {/* 팀원을 기다리는 장면 */}
         <motion.div
           style={{ opacity: waitingOpacity }}
           className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center"
@@ -379,13 +362,12 @@ export default function ProblemSection({ id }: { id?: string }) {
     target: ref,
     offset: ['start start', 'end end'],
   });
-  // 앞 70%는 문제 제기, 뒤 30%는 원으로 바뀌는 전환
+
   const progress = useTransform(scrollYProgress, (p) => Math.min(p / 0.7, 1));
   const ending = useTransform(scrollYProgress, (p) =>
     Math.max((p - 0.7) / 0.3, 0)
   );
 
-  // 왼쪽 글자는 채팅보다 훨씬 천천히 올라가다가, 전환 때 위로 빠지며 사라짐
   const textY = useTransform(scrollYProgress, (p) => {
     const intro = 18 * (1 - Math.min(p / 0.53, 1));
     const outro = 14 * Math.min(Math.max((p - 0.7) / 0.1, 0), 1);
@@ -420,7 +402,6 @@ export default function ProblemSection({ id }: { id?: string }) {
           <ChatPanel progress={progress} ending={ending} />
         </div>
 
-        {/* 문제 제기 → 모이미 */}
         <motion.div
           style={{ opacity: titleOpacity, y: titleY }}
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
