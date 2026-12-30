@@ -11,6 +11,7 @@ import { EventColor } from '@moimi/core/types/event';
 import CalendarDatePicker from './CalendarDatePicker';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import type { Recurrence, MyEventCreateRequest } from '@moimi/core/types/event';
+import ErrorToast from '@/components/common/ErrorToast';
 
 type RepeatType = 'WEEKLY' | 'MONTHLY' | 'YEARLY';
 
@@ -251,11 +252,7 @@ export default function CalendarAddModal({
           isClosing ? 'animate-slide-down' : 'animate-slide-up'
         }`}
       >
-        {errorMessage && (
-          <div className="animate-modal-pop absolute top-125 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white transition">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorToast message={errorMessage} />
 
         <button
           type="button"

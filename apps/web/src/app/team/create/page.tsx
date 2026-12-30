@@ -9,6 +9,7 @@ import type { TeamDetailResponse } from '@moimi/core/types/team';
 import { ANALYTICS_EVENTS } from '@moimi/core/constants/analytics';
 import { startAnalyticsAttempt } from '@/lib/analytics';
 import { capture } from '@/lib/analytics/client';
+import ErrorToast from '@/components/common/ErrorToast';
 
 export default function TeamCreatePage() {
   const router = useRouter();
@@ -70,11 +71,7 @@ export default function TeamCreatePage() {
 
   return (
     <>
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
       <TeamForm mode="create" onSubmit={handleSubmit} />
     </>
   );

@@ -1,190 +1,187 @@
 'use client';
 
+import { useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { motion } from 'motion/react';
-import { ChevronRight } from 'lucide-react';
-import HeroMockup from './HeroMockup';
-import HeroBackground from './HeroBackground';
-import ScrollHint from './ScrollHint';
+import {
+  MotionConfig,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  easeOut,
+} from 'motion/react';
+import Clouds from './Clouds';
+import { TEXT_HOVER } from './textHover';
+import FadeIn from './FadeIn';
+import FaqSection from './FaqSection';
+import Features from './Features';
+import Hero from './Hero';
+import MoimiLogo from './MoimiLogo';
 import ProblemSection from './ProblemSection';
-import Showcase from './Showcase';
-import CTABackground from './CTABackground';
+import StartButton from './StartButton';
 
-const LOGIN_PATH = '/login';
+const APP_STORE_URL = '';
+const CONTACT_EMAIL = 'moimi.official@gmail.com';
 
-function FadeIn({
-  children,
-  delay = 0,
-  className,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) {
+function scrollToId(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+function Header() {
+  const itemClass = `cursor-pointer text-[15px] font-semibold ${TEXT_HOVER}`;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className="mx-auto flex h-20 max-w-[1248px] items-center justify-between px-6">
+        <button
+          type="button"
+          aria-label="맨 위로"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="cursor-pointer"
+        >
+          <MoimiLogo className="h-[27px] w-auto" />
+        </button>
+        <nav className="flex items-center gap-12 pr-5">
+          <button
+            type="button"
+            onClick={() => scrollToId('features')}
+            className={itemClass}
+          >
+            기능
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToId('faq')}
+            className={itemClass}
+          >
+            FAQ
+          </button>
+          <Link href="/login" className={itemClass}>
+            로그인
+          </Link>
+        </nav>
+      </div>
+    </header>
   );
 }
 
-function StartButton({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  if (size === 'lg') {
-    return (
-      <Link
-        href={LOGIN_PATH}
-        className="group inline-flex w-[220px] items-center justify-center rounded-xl bg-[#5E92F0] py-4 text-lg font-semibold text-white transition-all duration-150 active:scale-95"
-      >
-        <span className="inline-flex items-center justify-center">
-          모이미 시작하기
-          <span className="ml-0 inline-flex w-0 items-center justify-center overflow-hidden opacity-0 transition-all duration-200 group-hover:ml-1.5 group-hover:w-4 group-hover:opacity-100">
-            <ChevronRight
-              size={21}
-              className="-mr-2 shrink-0"
-              strokeWidth={2.5}
-            />
-          </span>
-        </span>
-      </Link>
-    );
-  }
+function ContactButton() {
+  const [copied, setCopied] = useState(false);
+
+  const handleClick = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${CONTACT_EMAIL}`;
+    }
+  };
 
   return (
-    <Link
-      href={LOGIN_PATH}
-      className="group inline-flex items-center text-sm font-semibold"
+    <button
+      type="button"
+      onClick={handleClick}
+      className={`cursor-pointer ${TEXT_HOVER}`}
     >
-      <span className="relative">
-        <span className="text-[#2c2c2c]/50">로그인</span>
-        <span className="absolute inset-0 overflow-hidden text-[#2c2c2c] transition-[clip-path] duration-300 ease-out [clip-path:inset(0_100%_0_0)] group-hover:[clip-path:inset(0_0_0_0)]">
-          로그인
-        </span>
-      </span>
-    </Link>
+      {copied ? '이메일 주소를 복사했어요' : '문의하기'}
+    </button>
+  );
+}
+
+function Closing() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
+
+  const backCloudY = useTransform(progress, [0, 0.75], ['18vh', '0vh'], {
+    ease: easeOut,
+  });
+  const frontCloudY = useTransform(progress, [0, 0.85], ['45vh', '0vh'], {
+    ease: easeOut,
+  });
+
+  const footerY = useTransform(progress, [0.08, 0.93], ['45vh', '0vh'], {
+    ease: easeOut,
+  });
+
+  const textY = useTransform(progress, [0, 0.9, 1], ['8vh', '0vh', '0vh']);
+
+  return (
+    <section ref={ref} className="relative h-[220vh]">
+      <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
+        <Clouds backY={backCloudY} frontY={frontCloudY} />
+
+        <motion.div
+          style={{ y: textY }}
+          className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pt-40 pb-30 text-center"
+        >
+          <FadeIn>
+            <p className="text-2xl font-semibold text-[#7C8590]">
+              함께라서 더 쉬워지는
+            </p>
+            <h2 className="mt-8 text-[48px] leading-[1.35] font-bold tracking-[-0.03em] text-[#2C2C2C]">
+              지금 바로 <span className="text-[#4B94F5]">모이미</span>에서 팀을
+              모아보세요
+            </h2>
+            <div className="mt-24 flex justify-center gap-3">
+              <StartButton />
+              {APP_STORE_URL && (
+                <a
+                  href={APP_STORE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-[60px] items-center justify-center rounded-full bg-white px-9 text-lg font-bold text-[#2C2C2C] transition duration-150 hover:text-[#4B94F5] active:scale-95"
+                >
+                  App Store에서 받기
+                </a>
+              )}
+            </div>
+          </FadeIn>
+        </motion.div>
+
+        <motion.footer
+          style={{ y: footerY }}
+          className="relative z-10 mx-auto flex w-full max-w-[1248px] items-center justify-between px-6 pb-10 text-sm text-[#5B6470]"
+        >
+          <p>
+            © {new Date().getFullYear()} INU App Center. All rights reserved.
+          </p>
+          <nav className="flex gap-7">
+            <ContactButton />
+            <Link href="/policy/communityGuidelines" className={TEXT_HOVER}>
+              커뮤니티 이용규칙
+            </Link>
+            <Link href="/policy/terms" className={TEXT_HOVER}>
+              이용약관
+            </Link>
+            <Link
+              href="/policy/privacyPolicy"
+              className={`font-bold ${TEXT_HOVER}`}
+            >
+              개인정보처리방침
+            </Link>
+          </nav>
+        </motion.footer>
+      </div>
+    </section>
   );
 }
 
 export default function Landing() {
   return (
-    <div className="min-h-screen min-w-[1280px] bg-white text-gray-900">
-      {/* Header */}
-      <header className="fixed inset-x-0 top-0 z-50 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between px-6">
-          <Image
-            src="/images/logo.svg"
-            alt="Moimi 로고"
-            width={6477}
-            height={2184}
-            priority
-            unoptimized
-            className="mt-0 h-auto w-[120px]"
-          />
-          <StartButton />
-        </div>
-      </header>
-
-      {/* Hero */}
-      <section className="relative flex min-h-screen items-center overflow-hidden pt-16">
-        <HeroBackground />
-
-        <div className="relative z-10 mx-auto grid max-w-[1400px] grid-cols-[1fr_1.7fr] items-center gap-14 px-6">
-          <FadeIn>
-            <h1 className="mb-4 text-[clamp(40px,3.3vw,50px)] leading-[1.25] font-bold tracking-[-0.03em] whitespace-nowrap text-[#191F28]">
-              팀플의 시작부터 끝까지,
-              <br />
-              이제 <span className="text-[#5E92F0]">모이미</span> 하나로
-            </h1>
-            <p className="mb-10 text-[17px] leading-[1.7] tracking-[-0.01em] text-[#6B7684]">
-              팀원 구하기부터 회의 시간 맞추기, 공지 남기기까지
-              <br />
-              흩어져 있던 걸 한 곳에 모았어요
-            </p>
-            <StartButton size="lg" />
-          </FadeIn>
-
-          <HeroMockup />
-        </div>
-
-        <ScrollHint targetId="problem" />
-      </section>
-
-      {/* 문제 제기 → 모이미 */}
-      <ProblemSection id="problem" />
-
-      {/* 웹 화면 캐러셀 */}
-      <Showcase id="features" />
-
-      {/* Bottom CTA */}
-      <section className="relative overflow-hidden bg-[#E9EFFB]">
-        <CTABackground />
-
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 py-24 text-center">
-          {/* 마스코트 */}
-          <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.8 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-            className="relative z-10 mb-6"
-          >
-            <motion.div
-              animate={{ y: [0, -10, 0], rotate: [0, -3, 0, 3, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <Image
-                src="/images/mascot.webp"
-                alt=""
-                width={320}
-                height={320}
-                className="h-auto w-[160px] drop-shadow-[0_16px_24px_rgba(94,146,240,0.25)]"
-              />
-            </motion.div>
-          </motion.div>
-
-          <FadeIn className="relative z-10">
-            <p className="text-xl font-bold text-[#2C2C2C]">
-              함께라서 더 쉬워지는
-            </p>
-            <h2 className="mt-1 text-4xl leading-snug font-bold text-[#2C2C2C]">
-              지금 바로{' '}
-              <span className="relative inline-block text-[#5E92F0]">
-                모이미
-                <motion.span
-                  aria-hidden
-                  initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.8 }}
-                  transition={{
-                    duration: 0.7,
-                    delay: 0.5,
-                    ease: [0.65, 0, 0.35, 1],
-                  }}
-                  className="absolute inset-x-0 -bottom-0 h-[4px] origin-left rounded-full bg-[#5E92F0]"
-                />
-              </span>
-              에서 팀을 모아보세요
-            </h2>
-            <p className="mt-4 text-[#818893]">
-              모바일 앱도 곧 출시될 예정이에요
-            </p>
-            <div className="mt-8 flex justify-center">
-              <StartButton size="lg" />
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-6 text-center text-sm text-[#B0B8C1]">
-        © {new Date().getFullYear()} INU App Center. All rights reserved.
-      </footer>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen min-w-[1280px] overflow-x-clip bg-[#F8FAFD] text-[#2C2C2C]">
+        <Header />
+        <Hero />
+        <ProblemSection id="problem" />
+        <Features id="features" />
+        <FaqSection id="faq" />
+        <Closing />
+      </div>
+    </MotionConfig>
   );
 }

@@ -9,6 +9,7 @@ import { useSchoolVerificationGuard } from '@moimi/core/hooks/useSchoolVerificat
 import NotificationButton from '@/components/common/notification/NotificationButton';
 import { TeamListSkeleton } from '@/components/skeleton';
 import { motion } from 'motion/react';
+import ErrorToast from '@/components/common/ErrorToast';
 import {
   categoryMap,
   categoryColorMap,
@@ -42,11 +43,7 @@ export default function Team() {
 
   return (
     <main className="h-screen overflow-hidden bg-[#F0F2F5] px-3 pt-4 sm:px-6 sm:pt-6">
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-150 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
       <div className="hidden lg:block">
         <NotificationButton />
       </div>

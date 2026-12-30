@@ -11,6 +11,7 @@ import { getDepartmentName } from '@/utils/getDepartmentName';
 import Checkbox from '../common/Checkbox';
 import VoteDatePicker from '@/components/vote/VoteDatePicker';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
+import ErrorToast from '@/components/common/ErrorToast';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -544,11 +545,7 @@ export default function VoteAddModal({
             </button>
           )}
         </div>
-        {errorMessage && (
-          <div className="animate-modal-pop absolute top-125 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white transition">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorToast message={errorMessage} />
       </div>
       {isConfirmOpen && (
         <div

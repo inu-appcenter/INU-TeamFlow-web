@@ -122,3 +122,13 @@ export interface PageResponse<T> {
   number: number;
   size: number;
 }
+
+/** GET /info-posts/{infoPostId}/recruitments 의 content 항목 */
+export interface InfoPostRecruitmentResponse {
+  recruitmentId: number;
+  title: string;
+  isOpened: boolean;
+  category: RecruitmentCategory;
+  createdAt: string;
+  endAt: string;
+}

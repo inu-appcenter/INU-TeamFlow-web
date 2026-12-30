@@ -7,6 +7,7 @@ import { useCreateRecruitment } from '@moimi/core/hooks/useRecruitmentQuery';
 import { useSchoolVerificationGuard } from '@moimi/core/hooks/useSchoolVerificationGuard';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import ErrorToast from '@/components/common/ErrorToast';
 import { useErrorToast } from '@/hooks/useErrorToast';
 import { getCreatedPostId } from '@/lib/analytics/httpContext';
 import { startAnalyticsAttempt } from '@/lib/analytics';
@@ -87,11 +88,7 @@ export default function RecruitmentCreatePage() {
     });
   return (
     <>
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
       <RecruitmentForm
         mode="create"
         onSubmit={handleSubmit}

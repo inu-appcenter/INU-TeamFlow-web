@@ -14,6 +14,8 @@ interface BaseCardProps {
   category: string;
   title: string;
   content?: string;
+  hideContent?: boolean;
+  multilineTitle?: boolean;
   cardStatus?: CardStatus;
   path?: string;
   onClick?: () => void;
@@ -119,12 +121,14 @@ export default function ContentCard(props: CardProps) {
         onClick={handleCardClick}
       >
         <div
-          className={`flex min-w-0 items-center gap-2 ${
-            hasThumbnail ? 'pr-[154px]' : ''
-          }`}
+          className={`flex min-w-0 gap-2 ${
+            props.multilineTitle ? 'items-start' : 'items-center'
+          } ${hasThumbnail ? 'pr-[154px]' : ''}`}
         >
           <span
-            className="shrink-0 truncate rounded-full px-2.5 py-1 text-xs font-semibold"
+            className={`shrink-0 truncate rounded-full px-2.5 py-1 text-xs font-semibold ${
+              props.multilineTitle ? 'mt-0.5' : ''
+            }`}
             style={{
               backgroundColor:
                 categoryColorMap[props.category] ?? categoryColorMap.ETC,
@@ -137,20 +141,25 @@ export default function ContentCard(props: CardProps) {
             {categoryMap[props.category] ?? '기타'}
           </span>
 
-          <h2 className="min-w-0 truncate text-lg font-bold text-[#2C2C2C]">
+          <h2
+            className={`min-w-0 text-lg font-bold text-[#2C2C2C] ${
+              props.multilineTitle ? 'line-clamp-2' : 'truncate'
+            }`}
+          >
             {props.title}
           </h2>
         </div>
 
-        {(props.content || props.cardType === 'recruitment') && (
-          <p
-            className={`mt-2 min-h-5 w-full truncate text-sm font-medium ${
-              props.content ? 'text-[#6c6c6c]' : 'text-[#B0B0B0]'
-            } ${hasThumbnail ? 'pr-[154px]' : ''}`}
-          >
-            {props.content || '연결된 정보글이 없습니다'}
-          </p>
-        )}
+        {!props.hideContent &&
+          (props.content || props.cardType === 'recruitment') && (
+            <p
+              className={`mt-2 min-h-5 w-full truncate text-sm font-medium ${
+                props.content ? 'text-[#6c6c6c]' : 'text-[#B0B0B0]'
+              } ${hasThumbnail ? 'pr-[154px]' : ''}`}
+            >
+              {props.content || '연결된 정보글이 없습니다'}
+            </p>
+          )}
 
         <div className="mt-auto pt-4 pr-32">
           {props.cardType === 'recruitment' && (

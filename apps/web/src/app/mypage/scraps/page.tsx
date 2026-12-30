@@ -10,7 +10,7 @@ import Header from '@/components/common/Header';
 import ContentCard from '@/components/common/ContentCard';
 import { formatDate } from '@/utils/date/formatDate';
 import { getDday } from '@/utils/date/getDday';
-
+import ErrorToast from '@/components/common/ErrorToast';
 //이걸 복붙해서 사용해주세요
 //DetailTopBar 연결을 위한 입력 공간
 //1. 페이지 이름을 입력해주세요
@@ -147,11 +147,7 @@ export default function Scrap() {
 
   return (
     <main className="min-h-screen px-3 py-6 sm:px-6">
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-100 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
 
       <div className="mx-auto mb-20 max-w-[1180px]">
         {/* 헤더 */}

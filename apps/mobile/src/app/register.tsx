@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,11 @@ import {
   ScrollView,
 } from "react-native";
 import { router } from "expo-router";
+import {
+  EMAIL_REGEX,
+  getSignupErrorMessage,
+  isDuplicateUsernameError,
+} from "@moimi/core/utils/signupError";
 import {
   Check,
   ChevronLeft,
@@ -26,6 +31,12 @@ import type { PolicyType } from "@moimi/core/types/policy";
 import { useAuth } from "@/contexts/AuthContext";
 import SelectField from "@/components/SelectField";
 import PolicyModal from "@/components/PolicyModal";
+import { checkName, checkUsername } from "@moimi/core/api/auth";
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_DUPLICATE_MESSAGE,
+  isDuplicateNicknameError,
+} from "@moimi/core/utils/nickName";
 import {
   PASSWORD_RULES,
   PASSWORD_RULE_MESSAGE,
@@ -169,11 +180,40 @@ export default function RegisterScreen() {
   const [checkPassword, setCheckPassword] = useState("");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  type NameCheckStatus = "idle" | "checking" | "available" | "duplicate";
+  const [nameCheckStatus, setNameCheckStatus] =
+    useState<NameCheckStatus>("idle");
+  // 빠르게 여러 번 확인할 때 늦게 도착한 이전 응답 무시용
+  const nameCheckSeq = useRef(0);
+
+  /** true: 사용 가능, false: 중복, null: 확인 못 함(빈 값·네트워크 오류) */
+  const checkNameAvailable = async (value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setNameCheckStatus("idle");
+      return null;
+    }
+
+    const seq = ++nameCheckSeq.current;
+    setNameCheckStatus("checking");
+
+    try {
+      const { available } = await checkName(trimmed);
+      if (seq === nameCheckSeq.current) {
+        setNameCheckStatus(available ? "available" : "duplicate");
+      }
+      return available;
+    } catch {
+      if (seq === nameCheckSeq.current) setNameCheckStatus("idle");
+      return null;
+    }
+  };
   const [college, setCollege] = useState("");
   const [department, setDepartment] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isCheckPasswordVisible, setIsCheckPasswordVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isCheckingUsername, setIsCheckingUsername] = useState(false);
 
   const hasCheckPassword = checkPassword.length > 0;
   const isPasswordMatched = password === checkPassword;
@@ -219,14 +259,16 @@ export default function RegisterScreen() {
     setStep("account");
   };
 
-  const handleGoToProfile = () => {
+  const handleGoToProfile = async () => {
+    if (isCheckingUsername) return;
+
     if ([username, password, checkPassword].some(isEmpty)) {
       showError(MESSAGES.REGISTER.EMPTY_FIELD);
       return;
     }
     if (hasInvalidPasswordChar(password)) {
       showError(PASSWORD_INVALID_CHAR_MESSAGE);
-      return; // handleSubmit에서는 setStep("account")도 같이
+      return;
     }
     if (!isValidPassword(password)) {
       showError(PASSWORD_RULE_MESSAGE);
@@ -236,6 +278,21 @@ export default function RegisterScreen() {
       showError(MESSAGES.REGISTER.PASSWORD_MISMATCH);
       return;
     }
+
+    // 아이디 중복이면 3단계로 넘어가지 않음
+    setIsCheckingUsername(true);
+    try {
+      const { available } = await checkUsername(username.trim());
+      if (!available) {
+        showError("이미 사용 중인 아이디예요");
+        return;
+      }
+    } catch {
+      // 확인 요청이 실패하면 일단 진행 (가입할 때 서버가 409로 한 번 더 막음)
+    } finally {
+      setIsCheckingUsername(false);
+    }
+
     setStep("profile");
   };
 
@@ -255,6 +312,15 @@ export default function RegisterScreen() {
       showError(MESSAGES.REGISTER.PASSWORD_MISMATCH);
       return;
     }
+    if (!EMAIL_REGEX.test(email.trim())) {
+      showError("이메일 형식을 확인해주세요");
+      return;
+    }
+    const isNameAvailable = await checkNameAvailable(name);
+    if (isNameAvailable === false) {
+      showError(NICKNAME_DUPLICATE_MESSAGE);
+      return;
+    }
 
     const trimmedUsername = username.trim();
 
@@ -267,10 +333,18 @@ export default function RegisterScreen() {
         department,
         imageKey: null,
       });
-    } catch {
-      showError(
-        "이미 사용 중인 아이디 또는 이메일이거나 입력 정보가 올바르지 않습니다"
-      );
+    } catch (error) {
+      if (isDuplicateNicknameError(error)) {
+        setNameCheckStatus("duplicate");
+        showError(NICKNAME_DUPLICATE_MESSAGE);
+        return;
+      }
+      if (isDuplicateUsernameError(error)) {
+        showError(getSignupErrorMessage(error));
+        setStep("account");
+        return;
+      }
+      showError(getSignupErrorMessage(error));
       return;
     }
 
@@ -573,26 +647,77 @@ export default function RegisterScreen() {
 
               <Pressable
                 onPress={handleGoToProfile}
-                className="mt-4 items-center self-center rounded-xl bg-[#5E92F0] px-14 h-[42px] justify-center transition-transform duration-150 ease-out active:scale-90"
+                disabled={isCheckingUsername}
+                className={`mt-4 items-center self-center rounded-xl px-14 h-[42px] justify-center transition-transform duration-150 ease-out active:scale-90 ${
+                  isCheckingUsername ? "bg-[#B0B8C1]" : "bg-[#5E92F0]"
+                }`}
               >
-                <Text className="text-[15px] font-bold text-white">다음</Text>
+                <View className="flex-row items-center">
+                  <Text className="text-[15px] font-bold text-white">다음</Text>
+                  {isCheckingUsername && (
+                    <ActivityIndicator
+                      size="small"
+                      color="#fff"
+                      style={{ marginLeft: 8 }}
+                    />
+                  )}
+                </View>
               </Pressable>
             </View>
           )}
 
           {step === "profile" && (
             <View>
-              <View className="mb-1">
+              <View className="mb-4">
                 <Text className="mx-1 mb-1 text-[12px] font-medium text-[#989898]">
                   {REGISTER_TEXT.NAME_LABEL}
                 </Text>
                 <TextInput
                   value={name}
-                  onChangeText={setName}
+                  onChangeText={(text) => {
+                    setName(text);
+                    setNameCheckStatus("idle");
+                  }}
+                  onBlur={() => void checkNameAvailable(name)}
+                  maxLength={NICKNAME_MAX_LENGTH}
                   placeholder={REGISTER_TEXT.NAME_PLACEHOLDER}
                   placeholderTextColor="#989898"
-                  className="mb-4 h-[50px] w-full rounded-xl bg-[#F6F8FA] px-5 text-[15px] text-[#2C2C2C] transition-transform duration-150 ease-out active:scale-95"
+                  className="h-[50px] w-full rounded-xl bg-[#F6F8FA] px-5 text-[15px] text-[#2C2C2C] transition-transform duration-150 ease-out active:scale-95"
                 />
+
+                {(nameCheckStatus === "available" ||
+                  nameCheckStatus === "duplicate") && (
+                  <View className="mx-1 mt-2 flex-row items-center">
+                    <View
+                      className={`mr-2 h-5 w-5 items-center justify-center rounded-full ${
+                        nameCheckStatus === "available"
+                          ? "bg-[#E8F7F0]"
+                          : "bg-[#FDECEC]"
+                      }`}
+                    >
+                      <Text
+                        className={`text-[12px] font-bold ${
+                          nameCheckStatus === "available"
+                            ? "text-[#22A06B]"
+                            : "text-[#E22222]"
+                        }`}
+                      >
+                        {nameCheckStatus === "available" ? "✓" : "!"}
+                      </Text>
+                    </View>
+                    <Text
+                      className={`text-[12px] font-medium ${
+                        nameCheckStatus === "available"
+                          ? "text-[#22A06B]"
+                          : "text-[#E22222]"
+                      }`}
+                    >
+                      {nameCheckStatus === "available"
+                        ? "사용할 수 있는 닉네임이에요"
+                        : NICKNAME_DUPLICATE_MESSAGE}
+                    </Text>
+                  </View>
+                )}
               </View>
 
               <View className="mb-1">

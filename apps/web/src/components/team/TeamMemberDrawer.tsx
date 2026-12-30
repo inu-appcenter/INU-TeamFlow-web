@@ -12,6 +12,7 @@ import { useMyInfo } from '@moimi/core/hooks/useAuthQuery';
 import { useCreateDirectChatRoom } from '@moimi/core/hooks/chat/useCreateDirectChatRoom';
 import { useTeamChatRoom } from '@moimi/core/hooks/chat/useTeamChatRoom';
 import { maskStudentNumber } from '@/utils/maskStudentNumber';
+import ErrorToast from '@/components/common/ErrorToast';
 
 import {
   useKickMember,
@@ -156,11 +157,7 @@ export default function TeamMemberDrawer({
             transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
             className="fixed top-0 right-0 z-[260] flex h-full w-full max-w-[360px] flex-col bg-white px-6 py-6 shadow-xl"
           >
-            {errorMessage && (
-              <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-                {errorMessage}
-              </div>
-            )}
+            <ErrorToast message={errorMessage} />
             {successMessage && (
               <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
                 {successMessage}

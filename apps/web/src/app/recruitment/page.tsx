@@ -10,6 +10,7 @@ import { categoryFilterOptions } from '@moimi/core/constants/category';
 import { useErrorToast } from '@/hooks/useErrorToast';
 import Header from '@/components/common/Header';
 import ContentCard from '@/components/common/ContentCard';
+import ErrorToast from '@/components/common/ErrorToast';
 
 const pageName = '모집';
 const isSearch = true;
@@ -132,11 +133,7 @@ export default function Recruitment() {
 
   return (
     <main className="min-h-screen px-3 py-6 sm:px-6">
-      {errorMessage && (
-        <div className="animate-modal-pop absolute top-32 left-1/2 z-300 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
 
       <div className="mx-auto mb-20 max-w-[1180px]">
         <Header

@@ -9,7 +9,7 @@ import {
   useInvitations,
   useUpdateInvitationStatus,
 } from '@moimi/core/hooks/useMypageInvitationQuery';
-
+import ErrorToast from '@/components/common/ErrorToast';
 import type {
   InvitationResponse,
   InvitationStatus,
@@ -140,11 +140,7 @@ export default function InvitationsPage() {
 
   return (
     <main className="min-h-screen px-3 py-6 sm:px-6">
-      {errorMessage && (
-        <div className="fixed top-5 left-1/2 z-[500] -translate-x-1/2 rounded-xl bg-[#2C2C2C] px-5 py-3 text-[14px] font-medium whitespace-nowrap text-white shadow-lg">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
 
       <div className="mx-auto mb-20 max-w-[1180px]">
         <Header

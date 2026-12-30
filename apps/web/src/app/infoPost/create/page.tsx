@@ -13,6 +13,7 @@ import { getCreatedPostId } from '@/lib/analytics/httpContext';
 import { startAnalyticsAttempt } from '@/lib/analytics';
 import { capture } from '@/lib/analytics/client';
 import type { AnalyticsAttempt } from '@moimi/core/types/analytics';
+import ErrorToast from '@/components/common/ErrorToast';
 export default function InfoPostCreatePage() {
   const router = useRouter();
 
@@ -72,11 +73,7 @@ export default function InfoPostCreatePage() {
     });
   return (
     <>
-      {errorMessage && (
-        <div className="animate-modal-pop fixed top-32 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#2C2C2C] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorToast message={errorMessage} />
 
       <InfoPostForm
         mode="create"

@@ -15,7 +15,13 @@ import {
 } from '@moimi/core/hooks/useUserQuery';
 import { useAuth } from '@/hooks/useAuth';
 import { useErrorToast } from '@/hooks/useErrorToast';
+import ErrorToast from '@/components/common/ErrorToast';
 import Image from 'next/image';
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_DUPLICATE_MESSAGE,
+  isDuplicateNicknameError,
+} from '@moimi/core/utils/nickName';
 import {
   Check,
   ChevronDown,
@@ -234,7 +240,7 @@ export default function MyPage() {
     if (!profileData || !checkPasswordValid()) return;
 
     if (!editName.trim() || !editEmail.trim() || !editDepartment) {
-      showErrorMessage('이름, 이메일, 학과를 모두 입력해주세요');
+      showErrorMessage('닉네임, 이메일, 학과를 모두 입력해주세요');
       return;
     }
 
@@ -254,16 +260,20 @@ export default function MyPage() {
       ...(password ? { password } : {}),
     };
 
-    setModify(false);
-    setPassword('');
-    setCheckPassword('');
-
     updateMyProfileMutate(request, {
       onSuccess: () => {
+        // 성공했을 때만 수정 화면 닫기 (실패하면 입력한 내용 유지)
+        setModify(false);
+        setPassword('');
+        setCheckPassword('');
         setEditImageKey(null);
         setIsDefaultImageSelected(false);
       },
-      onError: () => {
+      onError: (error) => {
+        if (isDuplicateNicknameError(error)) {
+          showErrorMessage(NICKNAME_DUPLICATE_MESSAGE);
+          return;
+        }
         showErrorMessage('프로필 수정에 실패했습니다');
       },
     });
@@ -390,11 +400,7 @@ export default function MyPage() {
     <main className="flex min-h-screen flex-col justify-center px-3 py-6 pb-36 sm:px-6 xl:pb-24">
       <div className="mx-auto mb-10 w-full max-w-[1180px]">
         <NotificationButton />
-        {errorMessage && (
-          <div className="fixed top-5 left-1/2 z-[500] -translate-x-1/2 rounded-xl bg-[#2C2C2C] px-5 py-3 text-[14px] font-medium text-white shadow-lg">
-            {errorMessage}
-          </div>
-        )}
+        <ErrorToast message={errorMessage} />
         <input
           ref={fileInputRef}
           type="file"
@@ -538,7 +544,7 @@ export default function MyPage() {
                       프로필 정보
                     </p>
                     <p className="mt-1 text-[11px] leading-5 text-[#989898] sm:text-[13px]">
-                      이름, 이메일, 비밀번호, 학과 정보를 수정할 수 있어요
+                      닉네임, 이메일, 비밀번호, 학과 정보를 수정할 수 있어요
                     </p>
                   </div>
 
@@ -560,8 +566,9 @@ export default function MyPage() {
                   <input
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    aria-label="이름"
-                    placeholder="이름"
+                    maxLength={NICKNAME_MAX_LENGTH}
+                    aria-label="닉네임"
+                    placeholder="닉네임"
                     className="mb-2 w-full rounded-xl border border-[#D6DDE5]/60 bg-white p-2.5 pl-4 text-[#2C2C2C] transition-colors outline-none focus:border-[#5E92F0]"
                   />
 
