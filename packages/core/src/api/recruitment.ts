@@ -10,6 +10,7 @@ import type {
   ApplicationDetailResponse,
   ApplicationStatusUpdateRequest,
   ApplicationStatusResponse,
+  InfoPostRecruitmentResponse,
   PageResponse,
 } from "@moimi/core/types/recruitment";
 
@@ -124,3 +125,13 @@ export const cancelApplication = async (
   );
   return data;
 };
+
+/** GET /info-posts/{infoPostId}/recruitments — 정보글에 연결된 모집글 (최신순, 마감 포함) */
+export const getInfoPostRecruitments = (
+  infoPostId: number,
+  page = 0,
+  size = 9
+): Promise<PageResponse<InfoPostRecruitmentResponse>> =>
+  getApiClient()
+    .get(`/info-posts/${infoPostId}/recruitments`, { params: { page, size } })
+    .then((res) => res.data);

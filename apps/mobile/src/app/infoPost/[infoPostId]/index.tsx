@@ -11,7 +11,11 @@ import {
 } from "react-native";
 import { InfoPostDetailSkeleton } from "@/components/skeleton";
 import { router, useLocalSearchParams } from "expo-router";
-import { ChevronLeft, EllipsisVertical } from "lucide-react-native";
+import {
+  ChevronLeft,
+  ChevronRight,
+  EllipsisVertical,
+} from "lucide-react-native";
 import {
   useInfoPostDetail,
   useDeleteInfoPost,
@@ -27,6 +31,7 @@ import { formatDate } from "@/utils/date/formatDate";
 import ScrapButton from "@/components/ScrapButton";
 import ReportModal from "@/components/ReportModal";
 import ImagePreviewModal from "@/components/ImagePreviewModal";
+import InfoPostRecruitmentsModal from "@/components/InfoPostRecruitmentsModal";
 
 const VERIFICATION_MESSAGE = "학교 인증 후 이용할 수 있어요";
 
@@ -86,7 +91,7 @@ export default function InfoPostDetailScreen() {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   // 이미지 확대 보기 (훅이라 아래 조기 return보다 위에 있어야 함)
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
-
+  const [isRecruitmentsOpen, setIsRecruitmentsOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -242,9 +247,21 @@ export default function InfoPostDetailScreen() {
             </Text>
           </InfoRow>
           <InfoRow label="모집글">
-            <Text className="text-[14px] text-[#2C2C2C]">
-              연결된 모집글 {infoPost.recruitmentCount ?? 0}개
-            </Text>
+            {(infoPost.recruitmentCount ?? 0) > 0 ? (
+              <Pressable
+                onPress={() => setIsRecruitmentsOpen(true)}
+                className="flex-row items-center gap-1 self-start rounded-full bg-[#EEF1F5] py-1.5 pl-3.5 pr-2.5 transition-transform duration-150 ease-out active:scale-95"
+              >
+                <Text className="text-[13px] font-semibold text-[#2C2C2C]/70 ">
+                  연결된 모집글 {infoPost.recruitmentCount}개
+                </Text>
+                <ChevronRight size={14} strokeWidth={2.5} color="#2C2C2C99" />
+              </Pressable>
+            ) : (
+              <Text className="text-[14px] text-[#2C2C2C]">
+                연결된 모집글 0개
+              </Text>
+            )}
           </InfoRow>
 
           {safeUrl && (
@@ -401,6 +418,12 @@ export default function InfoPostDetailScreen() {
       <ImagePreviewModal
         imageUrl={previewImageUrl}
         onClose={() => setPreviewImageUrl(null)}
+      />
+
+      <InfoPostRecruitmentsModal
+        visible={isRecruitmentsOpen}
+        infoPostId={infoPostIdNum}
+        onClose={() => setIsRecruitmentsOpen(false)}
       />
     </View>
   );
