@@ -84,21 +84,24 @@ const RECRUITS = [
     title: '밴드 동아리 드럼 신입 부원 모집',
     date: '10.06 ~ 10.10',
     dday: 'D-4',
-    bar: 'bg-[#FFF0C8]',
+    tagBg: 'bg-[#FFF0C8]',
+    border: 'border-l-[#FFF0C8]',
   },
   {
     tag: '스터디',
     title: '정처기 실기 같이 준비할 분',
     date: '10.06 ~ 10.09',
     dday: 'D-3',
-    bar: 'bg-[#DDF5DD]',
+    tagBg: 'bg-[#DDF5DD]',
+    border: 'border-l-[#DDF5DD]',
   },
   {
     tag: '공모전',
     title: '창업 아이디어 경진대회 함께할 분',
     date: '10.06 ~ 10.15',
     dday: 'D-9',
-    bar: 'bg-[#F6E1F5]',
+    tagBg: 'bg-[#F6E1F5]',
+    border: 'border-l-[#F6E1F5]',
   },
 ];
 
@@ -107,28 +110,25 @@ function RecruitCards({ containerRef }: { containerRef: ContainerRef }) {
     <div className="flex flex-col gap-3">
       {RECRUITS.map((item, i) => (
         <Reveal key={item.title} containerRef={containerRef} index={i}>
-          <div className={`flex overflow-hidden ${CARD_CLASS}`}>
-            <span className={`w-2 shrink-0 ${item.bar}`} />
-            <div className="min-w-0 flex-1 px-4 py-4">
-              <span
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#5B6470] ${item.bar}`}
-              >
-                {item.tag}
+          <div
+            className={`rounded-xl border-l-[10px] px-4 py-4 ${item.border} ${CARD_CLASS}`}
+          >
+            <span
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#5B6470] ${item.tagBg}`}
+            >
+              {item.tag}
+            </span>
+            <p className="mt-2.5 truncate text-[16px] font-bold tracking-[-0.02em] text-[#2C2C2C]">
+              {item.title}
+            </p>
+            <div className="mt-2 flex items-center justify-between text-[12px] text-[#7C8590]">
+              <span>
+                {item.date}{' '}
+                <b className="ml-1 font-semibold text-[#4B94F5]">{item.dday}</b>
               </span>
-              <p className="mt-2.5 truncate text-[16px] font-bold tracking-[-0.02em] text-[#2C2C2C]">
-                {item.title}
-              </p>
-              <div className="mt-2 flex items-center justify-between text-[12px] text-[#7C8590]">
-                <span>
-                  {item.date}{' '}
-                  <b className="ml-1 font-semibold text-[#4B94F5]">
-                    {item.dday}
-                  </b>
-                </span>
-                <span className="rounded-full bg-[#DDF5DD] px-2.5 py-1 text-[11px] font-semibold text-[#3F7F45]">
-                  모집중
-                </span>
-              </div>
+              <span className="rounded-full bg-[#DDF5DD] px-2.5 py-1 text-[11px] font-semibold text-[#3F7F45]">
+                모집중
+              </span>
             </div>
           </div>
         </Reveal>

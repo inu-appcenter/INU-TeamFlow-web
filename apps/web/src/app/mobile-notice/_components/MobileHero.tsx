@@ -134,9 +134,9 @@ export default function MobileHero({
 
         <motion.div
           style={{ y: textY }}
-          className="absolute inset-x-0 bottom-[14cqh] mx-auto max-w-[480px] px-6 text-center"
+          className="absolute inset-x-0 bottom-[28cqh] mx-auto max-w-[480px] px-6 text-center"
         >
-          <h1 className="mt-4 text-[30px] leading-[1.4] font-bold tracking-[-0.03em] text-[#2C2C2C]">
+          <h1 className="text-[30px] leading-[1.4] font-bold tracking-[-0.03em] text-[#2C2C2C]">
             팀플의 시작부터 끝까지
             <br />
             이제 <span className="text-[#4B94F5]">모이미</span> 하나로

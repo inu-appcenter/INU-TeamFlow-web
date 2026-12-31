@@ -69,7 +69,7 @@ export default function MobileClosing({
 
         <motion.div
           style={{ y: textY }}
-          className="absolute inset-x-0 top-[18cqh] mx-auto max-w-[480px] px-6 text-center"
+          className="absolute inset-x-0 top-[24cqh] mx-auto max-w-[480px] px-6 text-center"
         >
           <FadeIn>
             <p className="text-[16px] font-semibold text-[#7C8590]">
@@ -80,18 +80,10 @@ export default function MobileClosing({
               <br />
               팀을 모아보세요
             </h2>
-            <p className="mt-6 text-[13px] leading-[1.6] text-[#5B6470]">
-              아이폰은 App Store 앱으로,
-              <br />
-              안드로이드는 PC나 태블릿 웹으로 이용할 수 있어요
-            </p>
-            <p className="mt-2 text-[12px] leading-[1.6] text-[#B0B8C1]">
-              안드로이드 앱은 준비중이에요!
-            </p>
 
-            <div className="mt-6 flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
               {APP_STORE_URL && (
-                <a href={APP_STORE_URL} className="mx-auto mt-8 block w-fit">
+                <a href={APP_STORE_URL} className="mx-auto mt-16 block w-fit">
                   <img
                     src="/images/landing/app-store-badge.svg"
                     alt="App Store에서 다운로드"
